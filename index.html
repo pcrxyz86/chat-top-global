@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Coração 🛫 — Vida no Exterior</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        * { font-family: 'Poppins', sans-serif; }
+
+        :root {
+            --cor-primaria: #6366f1;
+            --cor-secundaria: #8b5cf6;
+            --cor-destaque: #06b6d4;
+            --cor-fundo-1: #e0f7fa;
+            --cor-fundo-2: #c7d2fe;
+            --cor-fundo-3: #e0e7ff;
+            --cor-brilho-1: #38bdf8;
+            --cor-brilho-2: #22d3ee;
+            --cor-brilho-3: #818cf8;
+            --cor-brilho-4: #a5b4fc;
+            --cor-texto-titulo: #4338ca;
+            --cor-msg-enviada-1: #6366f1;
+            --cor-msg-enviada-2: #8b5cf6;
+            --cor-genero-masc: #3b82f6;
+            --cor-genero-fem: #0ea5e9;
+            --cor-genero-neutro: #8b5cf6;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--cor-fundo-1) 0%, var(--cor-fundo-2) 50%, var(--cor-fundo-3) 100%);
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+
+        @keyframes brilho {
+            0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--cor-brilho-1), 0 0 10px var(--cor-brilho-1); }
+            50% { opacity: 0.8; text-shadow: 0 0 10px var(--cor-brilho-2), 0 0 20px var(--cor-brilho-2); }
+        }
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes brilhaBorda {
+            0% { box-shadow: 0 0 5px var(--cor-brilho-1), inset 0 0 5px var(--cor-brilho-1); }
+            25% { box-shadow: 0 0 5px var(--cor-brilho-2), inset 0 0 5px var(--cor-brilho-2); }
+            50% { box-shadow: 0 0 5px var(--cor-brilho-3), inset 0 0 5px var(--cor-brilho-3); }
+            75% { box-shadow: 0 0 5px var(--cor-brilho-4), inset 0 0 5px var(--cor-brilho-4); }
+            100% { box-shadow: 0 0 5px var(--cor-brilho-1), inset 0 0 5px var(--cor-brilho-1); }
+        }
+        @keyframes coracaoPulsar {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .titulo-brilhante { animation: brilho 2s ease-in-out infinite; color: var(--cor-texto-titulo); }
+        .flutuar { animation: flutuar 3s ease-in-out infinite; }
+        .borda-brilhante { animation: brilhaBorda 3s linear infinite; }
+        .coracao-pulsar { animation: coracaoPulsar 1s ease-in-out infinite; }
+
+        .mensagem { border-radius: 22px; max-width: 75%; position: relative; word-wrap: break-word; }
+        .mensagem-enviada {
+            background: linear-gradient(135deg, var(--cor-msg-enviada-1) 0%, var(--cor-msg-enviada-2) 100%);
+            color: white; border-bottom-right-radius: 6px; margin-left: auto;
+        }
+        .mensagem-recebida {
+            background: white; color: #333; border-bottom-left-radius: 6px;
+            margin-right: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .estrela {
+            position: absolute; width: 4px; height: 4px; background: white; border-radius: 50%;
+            animation: brilho 2s ease-in-out infinite;
+        }
+
+        .captcha-texto {
+            font-family: 'Comic Sans MS', cursive; font-size: 1.8rem; letter-spacing: 4px; font-weight: bold;
+            background: linear-gradient(45deg, var(--cor-brilho-1), var(--cor-brilho-2), var(--cor-brilho-3));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; user-select: none;
+        }
+
+        .area-chat::-webkit-scrollbar { width: 6px; }
+        .area-chat::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .area-chat::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--cor-primaria), var(--cor-secundaria));
+            border-radius: 10px;
+        }
+
+        input[type="radio"]:checked + div.masc { border-color: var(--cor-genero-masc); background: #dbeafe; }
+        input[type="radio"]:checked + div.masc .fa-mars { color: var(--cor-genero-masc); }
+        input[type="radio"]:checked + div.fem { border-color: var(--cor-genero-fem); background: #e0f2fe; }
+        input[type="radio"]:checked + div.fem .fa-venus { color: var(--cor-genero-fem); }
+        input[type="radio"]:checked + div.neutro { border-color: var(--cor-genero-neutro); background: #ede9fe; }
+        input[type="radio"]:checked + div.neutro .fa-genderless { color: var(--cor-genero-neutro); }
+
+        .bg-gradient-primario {
+            background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria));
+            transition: background 0.5s ease;
+        }
+        .btn-primario {
+            background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria));
+            transition: all 0.3s ease;
+        }
+        .btn-primario:hover { filter: brightness(1.1); transform: scale(1.03); }
+
+        #btnTema {
+            position: fixed; top: 16px; right: 16px; z-index: 9999;
+            width: 44px; height: 44px; border-radius: 50%; background: white;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15); display: flex; align-items: center;
+            justify-content: center; font-size: 1.2rem; cursor: pointer;
+            transition: transform 0.2s ease; border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
+        }
+        #btnTema:hover { transform: scale(1.1) rotate(15deg); }
+
+        .painel-online { background: rgba(255,255,255,0.95); border-left: 1px solid #e5e7eb; }
+        .avatar-online {
+            width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; color: white; font-weight: 600; font-size: 0.8rem;
+            position: relative; flex-shrink: 0;
+        }
+        .avatar-online::after {
+            content: ''; position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
+            border-radius: 50%; background: #22c55e; border: 2px solid white;
+        }
+        .avatar-online.offline::after { background: #9ca3af; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div id="estrelas" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <button id="btnTema" title="Mudar cor do tema">
+        <i class="fa fa-paint-brush"></i>
+    </button>
+
+    <!-- Tela de Login -->
+    <div id="telaLogin" class="w-full max-w-md relative z-10">
+        <div class="bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-2xl borda-brilhante">
+            <div class="text-center mb-6">
+                <span class="text-4xl flutuar inline-block">🌍</span>
+                <span class="text-3xl flutuar inline-block" style="animation-delay: 0.3s">✈️</span>
+                <span class="text-4xl flutuar inline-block" style="animation-delay: 0.6s">💖</span>
+            </div>
+
+            <h1 class="text-3xl font-bold text-center mb-2 titulo-brilhante">Novo Coração</h1>
+            <p class="text-center text-gray-600 mb-8">Seu espaço para construir uma nova vida no exterior 🛫</p>
+
+            <form id="formLogin" class="space-y-5">
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xl">
+                        <i class="fa fa-user"></i>
+                    </span>
+                    <input type="text" id="usuario" placeholder="Usuário" maxlength="30"
+                        class="w-full pl-12 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                </div>
+
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xl">
+                        <i class="fa fa-lock"></i>
+                    </span>
+                    <input type="password" id="senha" placeholder="Senha" minlength="4"
+                        class="w-full pl-12 pr-12 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                    <button type="button" id="mostrarSenha" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-indigo-500">
+                        <i class="fa fa-eye"></i>
+                    </button>
+                </div>
+
+                <div class="flex justify-center gap-6 py-2">
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="genero" value="masc" class="hidden">
+                        <div class="masc w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-blue-300">
+                            <i class="fa fa-mars text-2xl text-gray-500"></i>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="genero" value="fem" class="hidden">
+                        <div class="fem w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-sky-300">
+                            <i class="fa fa-venus text-2xl text-gray-500"></i>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer group">
+                        <input type="radio" name="genero" value="neutro" class="hidden">
+                        <div class="neutro w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-purple-300">
+                            <i class="fa fa-genderless text-2xl text-gray-500"></i>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="bg-gradient-to-r from-indigo-50 to-sky-50 p-4 rounded-xl border border-indigo-100">
+                    <p class="text-sm text-gray-600 mb-2 text-center">🔒 Resolva a operação abaixo:</p>
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <div id="captchaDisplay" class="captcha-texto select-none px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
+                            3 + 4 = ?
+                        </div>
+                        <button type="button" id="novoCaptcha" class="p-2 rounded-full bg-indigo-100 text-indigo-600 hover:bg-indigo-200 transition-all" title="Nova operação">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
+                    <input type="number" id="captchaInput" placeholder="Digite o resultado..."
+                        class="w-full px-4 py-2 rounded-lg border border-indigo-200 focus:border-indigo-500 focus:outline-none text-center text-lg">
+                </div>
+
+                <button type="submit" id="btnEntrar"
+                    class="btn-primario w-full py-3 text-white rounded-full font-semibold shadow-lg disabled:opacity-50">
+                    Entrar <i class="fa fa-paper-plane ml-2"></i>
+                </button>
+            </form>
+
+            <p class="text-center text-xs text-gray-500 mt-4">
+                <i class="fa fa-shield"></i> Sessão protegida com Firebase Auth
+            </p>
+        </div>
+    </div>
+
+    <!-- Tela do Chat -->
+    <div id="telaChat" class="hidden w-full max-w-4xl relative z-10">
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
+            <div class="bg-gradient-primario text-white p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl coracao-pulsar">💖</span>
+                    <div>
+                        <h2 class="font-bold text-lg">Novo Coração</h2>
+                        <p class="text-sm text-white/80">Conectando corações pelo mundo 🌎</p>
+                    </div>
+                </div>
+                <button id="sairChat" class="text-white/80 hover:text-white text-xl" title="Sair">
+                    <i class="fa fa-sign-out"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-1 overflow-hidden">
+                <div class="flex-1 flex flex-col">
+                    <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
+
+                    <div class="p-4 border-t border-gray-200 bg-white">
+                        <form id="formMensagem" class="flex items-center gap-2">
+                            <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000"
+                                class="flex-1 px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                            <button type="submit"
+                                class="btn-primario w-12 h-12 flex items-center justify-center text-white rounded-full">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <aside class="painel-online w-56 hidden md:flex flex-col">
+                    <div class="p-3 border-b border-gray-100 bg-indigo-50/60">
+                        <h3 class="text-sm font-semibold text-indigo-700 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+                            Usuários Online
+                            <span id="contadorOnline" class="ml-auto text-xs bg-indigo-600 text-white px-2 py-0.5 rounded-full">0</span>
+                        </h3>
+                    </div>
+                    <ul id="listaOnline" class="flex-1 overflow-y-auto p-2 space-y-1 text-sm"></ul>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= SCRIPT ======================= -->
+    <script type="module">
+        // ====== IMPORTS FIREBASE ======
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signOut }
+            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, limit,
+                 onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc }
+            from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        // ====== CONFIG FIREBASE ======
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAjfpL-GL15CI4o89-FnHQD0n1n7_vAAE",
+            authDomain: "chat-global-e2bbb.firebaseapp.com",
+            projectId: "chat-global-e2bbb",
+            storageBucket: "chat-global-e2bbb.firebasestorage.app",
+            messagingSenderId: "362169168067",
+            appId: "1:362169168067:web:75b5785ead5b733b51f276"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // ====== ESTRELAS DE FUNDO ======
+        const containerEstrelas = document.getElementById('estrelas');
+        for (let i = 0; i < 60; i++) {
+            const estrela = document.createElement('div');
+            estrela.classList.add('estrela');
+            estrela.style.left = Math.random() * 100 + '%';
+            estrela.style.top = Math.random() * 100 + '%';
+            estrela.style.animationDelay = Math.random() * 2 + 's';
+            estrela.style.width = Math.random() * 4 + 2 + 'px';
+            estrela.style.height = estrela.style.width;
+            containerEstrelas.appendChild(estrela);
+        }
+
+        // ====== TEMAS ======
+        const temas = [
+            { nome:'Azul', primaria:'#6366f1', secundaria:'#8b5cf6', destaque:'#06b6d4',
+              fundo1:'#e0f7fa', fundo2:'#c7d2fe', fundo3:'#e0e7ff',
+              brilho1:'#38bdf8', brilho2:'#22d3ee', brilho3:'#818cf8', brilho4:'#a5b4fc',
+              textoTitulo:'#4338ca', msg1:'#6366f1', msg2:'#8b5cf6',
+              masc:'#3b82f6', fem:'#0ea5e9', neutro:'#8b5cf6' },
+            { nome:'Verde', primaria:'#10b981', secundaria:'#059669', destaque:'#14b8a6',
+              fundo1:'#ecfdf5', fundo2:'#d1fae5', fundo3:'#ccfbf1',
+              brilho1:'#34d399', brilho2:'#2dd4bf', brilho3:'#6ee7b7', brilho4:'#a7f3d0',
+              textoTitulo:'#047857', msg1:'#10b981', msg2:'#059669',
+              masc:'#10b981', fem:'#14b8a6', neutro:'#059669' },
+            { nome:'Laranja', primaria:'#f97316', secundaria:'#ea580c', destaque:'#f59e0b',
+              fundo1:'#fff7ed', fundo2:'#fed7aa', fundo3:'#fef3c7',
+              brilho1:'#fb923c', brilho2:'#fbbf24', brilho3:'#fdba74', brilho4:'#fcd34d',
+              textoTitulo:'#c2410c', msg1:'#f97316', msg2:'#ea580c',
+              masc:'#f97316', fem:'#f59e0b', neutro:'#ea580c' },
+            { nome:'Roxo', primaria:'#9333ea', secundaria:'#7e22ce', destaque:'#a855f7',
+              fundo1:'#faf5ff', fundo2:'#e9d5ff', fundo3:'#f3e8ff',
+              brilho1:'#c084fc', brilho2:'#a855f7', brilho3:'#d8b4fe', brilho4:'#e9d5ff',
+              textoTitulo:'#6b21a8', msg1:'#9333ea', msg2:'#7e22ce',
+              masc:'#9333ea', fem:'#a855f7', neutro:'#7e22ce' },
+            { nome:'Cinza Escuro', primaria:'#475569', secundaria:'#334155', destaque:'#64748b',
+              fundo1:'#f1f5f9', fundo2:'#cbd5e1', fundo3:'#e2e8f0',
+              brilho1:'#94a3b8', brilho2:'#64748b', brilho3:'#cbd5e1', brilho4:'#e2e8f0',
+              textoTitulo:'#1e293b', msg1:'#475569', msg2:'#334155',
+              masc:'#475569', fem:'#64748b', neutro:'#334155' }
+        ];
+
+        let temaAtual = parseInt(localStorage.getItem('temaNovoCoracao') || '0');
+        if (isNaN(temaAtual) || temaAtual < 0 || temaAtual >= temas.length) temaAtual = 0;
+
+        function aplicarTema(idx) {
+            const t = temas[idx];
+            const r = document.documentElement.style;
+            r.setProperty('--cor-primaria', t.primaria);
+            r.setProperty('--cor-secundaria', t.secundaria);
+            r.setProperty('--cor-destaque', t.destaque);
+            r.setProperty('--cor-fundo-1', t.fundo1);
+            r.setProperty('--cor-fundo-2', t.fundo2);
+            r.setProperty('--cor-fundo-3', t.fundo3);
+            r.setProperty('--cor-brilho-1', t.brilho1);
+            r.setProperty('--cor-brilho-2', t.brilho2);
+            r.setProperty('--cor-brilho-3', t.brilho3);
+            r.setProperty('--cor-brilho-4', t.brilho4);
+            r.setProperty('--cor-texto-titulo', t.textoTitulo);
+            r.setProperty('--cor-msg-enviada-1', t.msg1);
+            r.setProperty('--cor-msg-enviada-2', t.msg2);
+            r.setProperty('--cor-genero-masc', t.masc);
+            r.setProperty('--cor-genero-fem', t.fem);
+            r.setProperty('--cor-genero-neutro', t.neutro);
+            localStorage.setItem('temaNovoCoracao', idx);
+        }
+        aplicarTema(temaAtual);
+
+        document.getElementById('btnTema').addEventListener('click', () => {
+            temaAtual = (temaAtual + 1) % temas.length;
+            aplicarTema(temaAtual);
+            const btn = document.getElementById('btnTema');
+            btn.style.transform = 'scale(1.3) rotate(180deg)';
+            setTimeout(() => { btn.style.transform = ''; }, 300);
+        });
+
+        // ====== CAPTCHA ======
+        let resultadoCaptcha = 0;
+        function gerarCaptcha() {
+            const operadores = ['+', '-', '×'];
+            const operador = operadores[Math.floor(Math.random() * operadores.length)];
+            let a, b, resultado;
+            if (operador === '+') {
+                a = Math.floor(Math.random() * 20) + 1;
+                b = Math.floor(Math.random() * 20) + 1;
+                resultado = a + b;
+            } else if (operador === '-') {
+                a = Math.floor(Math.random() * 20) + 10;
+                b = Math.floor(Math.random() * 10) + 1;
+                if (a < b) [a, b] = [b, a];
+                resultado = a - b;
+            } else {
+                a = Math.floor(Math.random() * 9) + 1;
+                b = Math.floor(Math.random() * 9) + 1;
+                resultado = a * b;
+            }
+            resultadoCaptcha = resultado;
+            document.getElementById('captchaDisplay').textContent = `${a} ${operador} ${b} = ?`;
+            document.getElementById('captchaInput').value = '';
+        }
+        gerarCaptcha();
+        document.getElementById('novoCaptcha').addEventListener('click', gerarCaptcha);
+
+        // ====== MOSTRAR/ESCONDER SENHA ======
+        const btnMostrarSenha = document.getElementById('mostrarSenha');
+        const inputSenha = document.getElementById('senha');
+        btnMostrarSenha.addEventListener('click', () => {
+            const tipo = inputSenha.type === 'password' ? 'text' : 'password';
+            inputSenha.type = tipo;
+            btnMostrarSenha.innerHTML = tipo === 'password'
+                ? '<i class="fa fa-eye"></i>'
+                : '<i class="fa fa-eye-slash"></i>';
+        });
+
+        // ====== ESTADO ======
+        let usuarioAtual = null;
+        let unsubscribeMensagens = null;
+        let unsubscribeUsuarios = null;
+
+        const telaLogin = document.getElementById('telaLogin');
+        const telaChat = document.getElementById('telaChat');
+        const formLogin = document.getElementById('formLogin');
+        const formMensagem = document.getElementById('formMensagem');
+        const entradaMensagem = document.getElementById('entradaMensagem');
+        const areaMensagens = document.getElementById('areaMensagens');
+        const btnEntrar = document.getElementById('btnEntrar');
+
+        // ====== CORES ALEATÓRIAS ======
+        const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
+                             '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
+        function corAleatoria(nome) {
+            let soma = 0;
+            for (let i = 0; i < nome.length; i++) soma += nome.charCodeAt(i);
+            return coresAvatar[soma % coresAvatar.length];
+        }
+
+        // ====== LOGIN (anônimo + perfil no Firestore) ======
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const usuario = document.getElementById('usuario').value.trim();
+            const senha = document.getElementById('senha').value;
+            const captchaInput = document.getElementById('captchaInput').value.trim();
+            const generoEl = document.querySelector('input[name="genero"]:checked');
+
+            if (!usuario || usuario.length < 2) {
+                alert('Usuário precisa ter pelo menos 2 caracteres.');
+                return;
+            }
+            if (!senha || senha.length < 4) {
+                alert('Senha precisa ter pelo menos 4 caracteres.');
+                return;
+            }
+            if (!generoEl) {
+                alert('Por favor, selecione seu gênero.');
+                return;
+            }
+            if (captchaInput === '' || parseInt(captchaInput) !== resultadoCaptcha) {
+                alert('Resultado do captcha incorreto! Tente novamente.');
+                gerarCaptcha();
+                return;
+            }
+
+            btnEntrar.disabled = true;
+            btnEntrar.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Entrando...';
+
+            try {
+                const cred = await signInAnonymously(auth);
+
+                // Verifica se já existe perfil para este UID
+                const refPerfil = doc(db, 'usuarios', cred.user.uid);
+                const snap = await getDoc(refPerfil);
+
+                if (snap.exists()) {
+                    // Atualiza apenas dados permitidos (nunca o UID)
+                    await updateDoc(refPerfil, {
+                        nome: usuario,
+                        genero: generoEl.value,
+                        online: true,
+                        ultimoAcesso: serverTimestamp()
+                    });
+                } else {
+                    await setDoc(refPerfil, {
+                        uid: cred.user.uid,
+                        nome: usuario,
+                        genero: generoEl.value,
+                        cor: corAleatoria(usuario),
+                        online: true,
+                        criadoEm: serverTimestamp(),
+                        ultimoAcesso: serverTimestamp()
+                    });
+                }
+                // Transição ocorre em onAuthStateChanged
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao entrar: ' + err.message);
+                btnEntrar.disabled = false;
+                btnEntrar.innerHTML = 'Entrar <i class="fa fa-paper-plane ml-2"></i>';
+            }
+        });
+
+        // ====== OBSERVA ESTADO DE AUTENTICAÇÃO ======
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                usuarioAtual = user;
+                telaLogin.classList.add('hidden');
+                telaChat.classList.remove('hidden');
+                iniciarListenerMensagens();
+                iniciarListenerUsuarios();
+                document.getElementById('entradaMensagem').focus();
+            } else {
+                usuarioAtual = null;
+                if (unsubscribeMensagens) { unsubscribeMensagens(); unsubscribeMensagens = null; }
+                if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
+                telaChat.classList.add('hidden');
+                telaLogin.classList.remove('hidden');
+                btnEntrar.disabled = false;
+                btnEntrar.innerHTML = 'Entrar <i class="fa fa-paper-plane ml-2"></i>';
+            }
+        });
+
+        // ====== LISTENER MENSAGENS ======
+        function iniciarListenerMensagens() {
+            if (unsubscribeMensagens) unsubscribeMensagens();
+
+            const q = query(
+                collection(db, 'mensagens'),
+                orderBy('criadoEm', 'asc'),
+                limit(300)
+            );
+
+            unsubscribeMensagens = onSnapshot(q, (snapshot) => {
+                areaMensagens.innerHTML = '';
+
+                const sys = document.createElement('div');
+                sys.className = 'flex items-start gap-2';
+                sys.innerHTML = `
+                    <span class="text-2xl">👋</span>
+                    <div class="mensagem mensagem-recebida px-4 py-3">
+                        <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
+                        <p>Bem-vindo(a) ao <strong>Novo Coração</strong>! 💬 Aqui você encontra pessoas que também estão construindo uma nova vida fora do Brasil. Compartilhe histórias, dúvidas e conquistas! ✈️🌍</p>
+                    </div>`;
+                areaMensagens.appendChild(sys);
+
+                snapshot.forEach((docSnap) => {
+                    const m = docSnap.data();
+                    const ehMinha = m.uid === usuarioAtual.uid;
+                    const div = document.createElement('div');
+                    div.className = ehMinha ? 'flex justify-end' : 'flex items-start gap-2';
+
+                    const hora = m.criadoEm?.toDate
+                        ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
+                        : '';
+
+                    const textoSeguro = (m.texto || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+                    if (ehMinha) {
+                        div.innerHTML = `
+                            <div class="mensagem mensagem-enviada px-4 py-3">
+                                <p>${textoSeguro}</p>
+                                <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
+                            </div>`;
+                    } else {
+                        const inicial = (m.nome || '?').charAt(0).toUpperCase();
+                        const nomeSeguro = (m.nome || 'Anônimo').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                        div.innerHTML = `
+                            <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
+                            <div class="mensagem mensagem-recebida px-4 py-3">
+                                <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
+                                <p>${textoSeguro}</p>
+                                <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
+                            </div>`;
+                    }
+                    areaMensagens.appendChild(div);
+                });
+
+                areaMensagens.scrollTop = areaMensagens.scrollHeight;
+            }, (err) => console.error('Erro listener mensagens:', err));
+        }
+
+        // ====== LISTENER USUÁRIOS ONLINE ======
+        function iniciarListenerUsuarios() {
+            if (unsubscribeUsuarios) unsubscribeUsuarios();
+
+            const q = query(collection(db, 'usuarios'), limit(50));
+
+            unsubscribeUsuarios = onSnapshot(q, (snapshot) => {
+                const lista = document.getElementById('listaOnline');
+                const contador = document.getElementById('contadorOnline');
+                lista.innerHTML = '';
+
+                let total = 0;
+                snapshot.forEach((docSnap) => {
+                    const u = docSnap.data();
+                    if (!u.online) return;
+                    total++;
+                    const nomeSeguro = (u.nome || 'Anônimo').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
+                    li.innerHTML = `
+                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${(u.nome||'?').charAt(0).toUpperCase()}</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
+                            <p class="text-xs text-green-600">online</p>
+                        </div>`;
+                    lista.appendChild(li);
+                });
+
+                if (total === 0) {
+                    lista.innerHTML = '<li class="text-xs text-gray-400 text-center p-3">Ninguém online agora</li>';
+                }
+                contador.textContent = total;
+            }, (err) => console.error('Erro listener usuários:', err));
+        }
+
+        // ====== ENVIO DE MENSAGEM ======
+        formMensagem.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const texto = entradaMensagem.value.trim();
+            if (!texto || !usuarioAtual) return;
+            if (texto.length > 1000) { alert('Mensagem muito longa (máx. 1000).'); return; }
+
+            entradaMensagem.disabled = true;
+            try {
+                const snap = await getDoc(doc(db, 'usuarios', usuarioAtual.uid));
+                const perfil = snap.exists() ? snap.data() : { nome:'Anônimo', cor:'#6366f1', genero:'neutro' };
+
+                await addDoc(collection(db, 'mensagens'), {
+                    uid: usuarioAtual.uid,
+                    nome: perfil.nome || 'Anônimo',
+                    genero: perfil.genero || 'neutro',
+                    cor: perfil.cor || '#6366f1',
+                    texto: texto,
+                    criadoEm: serverTimestamp()
+                });
+
+                entradaMensagem.value = '';
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao enviar mensagem: ' + err.message);
+            } finally {
+                entradaMensagem.disabled = false;
+                entradaMensagem.focus();
+            }
+        });
+
+        // ====== SAIR ======
+        document.getElementById('sairChat').addEventListener('click', async () => {
+            try {
+                if (usuarioAtual) {
+                    await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
+                        online: false,
+                        ultimoAcesso: serverTimestamp()
+                    });
+                }
+                await signOut(auth);
+                formLogin.reset();
+                gerarCaptcha();
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+        // Marca offline ao fechar aba
+        window.addEventListener('beforeunload', () => {
+            if (usuarioAtual) {
+                updateDoc(doc(db, 'usuarios', usuarioAtual.uid), { online: false })
+                    .catch(() => {});
+            }
+        });
+    </script>
+</body>
+</html>
