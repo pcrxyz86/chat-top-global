@@ -52,7 +52,6 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0.7; }
         }
-        /* Animação dos pontinhos do "digitando" */
         @keyframes pisca {
             0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
             40% { opacity: 1; transform: translateY(-2px); }
@@ -117,15 +116,31 @@
         .btn-primario:hover { filter: brightness(1.08); }
         .btn-primario:active { transform: scale(0.97); }
 
+        /* ===== BOTÃO DE TEMA: canto superior ESQUERDO (sem colidir com "sair") ===== */
         #btnTema {
-            position: fixed; top: 12px; right: 12px; z-index: 9999;
-            width: 44px; height: 44px; border-radius: 50%; background: white;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.15); display: flex; align-items: center;
-            justify-content: center; font-size: 1.2rem; cursor: pointer;
-            border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 9999;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; cursor: pointer;
+            border: 2px solid var(--cor-primaria);
+            color: var(--cor-primaria);
             transition: transform 0.2s ease;
         }
         #btnTema:active { transform: scale(0.9); }
+
+        /* Quando o chat está aberto, o botão de tema desce um pouco para não sobrepor nada */
+        body.chat-aberto #btnTema {
+            top: auto;
+            left: auto;
+            bottom: 12px;
+            right: 12px;
+        }
 
         .painel-online { background: #ffffff; border-left: 1px solid #e5e7eb; }
         @media (min-width: 768px) { .painel-online { background: rgba(255,255,255,0.95); } }
@@ -177,16 +192,9 @@
             .mensagem { max-width: 85%; }
         }
 
-        /* ===== Botão "carregar mais" ===== */
-        #btnCarregarMais {
-            transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-        #btnCarregarMais:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+        #btnCarregarMais { transition: opacity 0.2s ease, transform 0.2s ease; }
+        #btnCarregarMais:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* ===== Indicador "digitando" ===== */
         .dot {
             display: inline-block;
             width: 6px; height: 6px;
@@ -200,6 +208,36 @@
         #indicadorDigitando {
             min-height: 20px;
             transition: opacity 0.2s ease;
+        }
+
+        /* ===== Drawer de usuários online (mobile) ===== */
+        #drawerOnline {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            background: rgba(0,0,0,0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        #drawerOnline.aberto {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #drawerOnline .painel {
+            position: absolute;
+            top: 0; right: 0; bottom: 0;
+            width: 80%;
+            max-width: 320px;
+            background: #ffffff;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        #drawerOnline.aberto .painel {
+            transform: translateX(0);
         }
     </style>
 </head>
@@ -325,16 +363,22 @@
                         <p class="text-xs md:text-sm text-white/80" id="boasVindas">Conectando o mundo</p>
                     </div>
                 </div>
-                <button id="sairChat" class="text-white/80 hover:text-white text-xl p-2" title="Sair" aria-label="Sair">
-                    <i class="fa fa-sign-out"></i>
-                </button>
+                <div class="flex items-center gap-1">
+                    <!-- Botão "Online" (só mobile) -->
+                    <button id="abrirOnline" class="text-white/90 hover:text-white text-xl p-2 md:hidden" title="Usuários online" aria-label="Usuários online">
+                        <i class="fa fa-users"></i>
+                        <span id="badgeOnlineMobile" class="ml-1 text-xs bg-white/25 px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                    <button id="sairChat" class="text-white/80 hover:text-white text-xl p-2" title="Sair" aria-label="Sair">
+                        <i class="fa fa-sign-out"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="flex flex-1 overflow-hidden">
                 <div class="flex-1 flex flex-col min-w-0">
                     <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
 
-                    <!-- Indicador "digitando" -->
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
 
                     <div class="p-2 md:p-4 border-t border-gray-200 bg-white">
@@ -349,7 +393,8 @@
                     </div>
                 </div>
 
-                <aside class="painel-online w-52 md:w-56 hidden md:flex flex-col">
+                <!-- Painel online (desktop) -->
+                <aside class="painel-online w-56 hidden md:flex flex-col">
                     <div class="p-3 border-b border-gray-100 bg-indigo-50/60">
                         <h3 class="text-sm font-semibold text-indigo-700 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
@@ -360,6 +405,22 @@
                     <ul id="listaOnline" class="flex-1 overflow-y-auto p-2 space-y-1 text-sm"></ul>
                 </aside>
             </div>
+        </div>
+    </div>
+
+    <!-- ================= DRAWER ONLINE (MOBILE) ================= -->
+    <div id="drawerOnline" aria-hidden="true">
+        <div class="painel">
+            <div class="p-4 border-b border-gray-200 bg-indigo-50 flex items-center justify-between">
+                <h3 class="text-base font-semibold text-indigo-700 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+                    Usuários Online
+                </h3>
+                <button id="fecharOnline" class="text-gray-500 hover:text-gray-700 text-xl p-1" aria-label="Fechar">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <ul id="listaOnlineMobile" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"></ul>
         </div>
     </div>
 
@@ -377,7 +438,7 @@
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
             onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc,
-            startAfter, deleteDoc, getDocs, where
+            startAfter, deleteDoc, getDocs
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -573,14 +634,12 @@
         let unsubscribeDigitando = null;
         let perfilCache = null;
 
-        // Paginação
         const TAMANHO_PAGINA = 30;
-        let primeiraPaginaDocs = [];        // docs da primeira página (mais recentes), ordem cronológica
-        let todasMensagens = [];             // todas as carregadas (ordem cronológica)
-        let ultimoDocMaisAntigo = null;      // cursor para carregar mais antigas
+        let primeiraPaginaDocs = [];
+        let todasMensagens = [];
+        let ultimoDocMaisAntigo = null;
         let semMaisAntigas = false;
 
-        // Digitando
         let timerDigitando = null;
         let digitandoAtivo = false;
 
@@ -591,6 +650,26 @@
         const entradaMensagem = document.getElementById('entradaMensagem');
         const areaMensagens = document.getElementById('areaMensagens');
         const indicadorDigitando = document.getElementById('indicadorDigitando');
+
+        // Drawer online
+        const drawerOnline = document.getElementById('drawerOnline');
+        const abrirOnlineBtn = document.getElementById('abrirOnline');
+        const fecharOnlineBtn = document.getElementById('fecharOnline');
+        const badgeOnlineMobile = document.getElementById('badgeOnlineMobile');
+
+        function abrirDrawerOnline() {
+            drawerOnline.classList.add('aberto');
+            drawerOnline.setAttribute('aria-hidden', 'false');
+        }
+        function fecharDrawerOnline() {
+            drawerOnline.classList.remove('aberto');
+            drawerOnline.setAttribute('aria-hidden', 'true');
+        }
+        abrirOnlineBtn.addEventListener('click', abrirDrawerOnline);
+        fecharOnlineBtn.addEventListener('click', fecharDrawerOnline);
+        drawerOnline.addEventListener('click', (e) => {
+            if (e.target === drawerOnline) fecharDrawerOnline();
+        });
 
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
@@ -709,6 +788,7 @@
                 usuarioAtual = user;
                 telaLogin.classList.add('hidden');
                 telaChat.classList.remove('hidden');
+                document.body.classList.add('chat-aberto');
 
                 try {
                     const snap = await getDoc(doc(db, 'usuarios', user.uid));
@@ -717,7 +797,6 @@
                     document.getElementById('boasVindas').textContent = `Olá, ${nome}! 🌎`;
                 } catch (_) {}
 
-                // Reset paginação
                 todasMensagens = [];
                 primeiraPaginaDocs = [];
                 ultimoDocMaisAntigo = null;
@@ -734,8 +813,10 @@
                 if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
                 if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
                 pararDigitando();
+                fecharDrawerOnline();
                 telaChat.classList.add('hidden');
                 telaLogin.classList.remove('hidden');
+                document.body.classList.remove('chat-aberto');
                 btnAuth.disabled = false;
                 btnAuth.innerHTML = modoCadastro
                     ? 'Cadastrar <i class="fa fa-user-plus ml-2"></i>'
@@ -753,7 +834,7 @@
             return btn;
         }
 
-        // ====== LISTENER MENSAGENS (primeira página: 30 mais recentes) ======
+        // ====== LISTENER MENSAGENS ======
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
@@ -764,9 +845,8 @@
             );
 
             unsubscribeMensagens = onSnapshot(q, (snapshot) => {
-                primeiraPaginaDocs = snapshot.docs; // desc
+                primeiraPaginaDocs = snapshot.docs;
 
-                // Monta "todasMensagens" = antigas carregadas + primeira página (cronológico)
                 const antigas = todasMensagens.filter(m => {
                     if (!primeiraPaginaDocs.length) return true;
                     const maisAntigaNova = primeiraPaginaDocs[primeiraPaginaDocs.length - 1];
@@ -778,7 +858,6 @@
                 const novas = snapshot.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
                 todasMensagens = [...antigas, ...novas];
 
-                // Cursor para carregar mais antigas = doc mais antigo da primeira página
                 if (snapshot.docs.length > 0) {
                     ultimoDocMaisAntigo = snapshot.docs[snapshot.docs.length - 1];
                 }
@@ -819,7 +898,6 @@
                     todasMensagens = [...maisAntigas, ...todasMensagens];
                     renderizarMensagens();
 
-                    // Preserva posição do scroll
                     requestAnimationFrame(() => {
                         const alturaDepois = areaMensagens.scrollHeight;
                         areaMensagens.scrollTop = scrollAntes + (alturaDepois - alturaAntes);
@@ -837,12 +915,10 @@
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
 
-            // Botão "carregar mais" (se ainda tem antigas)
             if (!semMaisAntigas && todasMensagens.length >= TAMANHO_PAGINA) {
                 frag.appendChild(criarBotaoCarregarMais());
             }
 
-            // Mensagem do sistema
             const sys = document.createElement('div');
             sys.className = 'flex items-start gap-2 msg-item';
             sys.innerHTML = `
@@ -903,9 +979,11 @@
             const q = query(collection(db, 'usuarios'), limit(50));
 
             unsubscribeUsuarios = onSnapshot(q, (snapshot) => {
-                const lista = document.getElementById('listaOnline');
+                const listaDesktop = document.getElementById('listaOnline');
+                const listaMobile = document.getElementById('listaOnlineMobile');
                 const contador = document.getElementById('contadorOnline');
-                const frag = document.createDocumentFragment();
+                const fragDesktop = document.createDocumentFragment();
+                const fragMobile = document.createDocumentFragment();
 
                 let total = 0;
                 snapshot.forEach((docSnap) => {
@@ -913,30 +991,50 @@
                     if (!u.online) return;
                     total++;
                     const nomeSeguro = escapeHTML(u.nome || 'Anônimo');
-                    const li = document.createElement('li');
-                    li.className = 'flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
-                    li.innerHTML = `
-                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${escapeHTML((u.nome||'?').charAt(0).toUpperCase())}</div>
+                    const inicial = escapeHTML((u.nome||'?').charAt(0).toUpperCase());
+
+                    const liDesktop = document.createElement('li');
+                    liDesktop.className = 'flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
+                    liDesktop.innerHTML = `
+                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${inicial}</div>
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
                             <p class="text-xs text-green-600">online</p>
                         </div>`;
-                    frag.appendChild(li);
+                    fragDesktop.appendChild(liDesktop);
+
+                    const liMobile = document.createElement('li');
+                    liMobile.className = 'flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-50 transition';
+                    liMobile.innerHTML = `
+                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${inicial}</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
+                            <p class="text-xs text-green-600">online</p>
+                        </div>`;
+                    fragMobile.appendChild(liMobile);
                 });
 
                 if (total === 0) {
-                    const li = document.createElement('li');
-                    li.className = 'text-xs text-gray-400 text-center p-3';
-                    li.textContent = 'Ninguém online agora';
-                    frag.appendChild(li);
+                    const liD = document.createElement('li');
+                    liD.className = 'text-xs text-gray-400 text-center p-3';
+                    liD.textContent = 'Ninguém online agora';
+                    fragDesktop.appendChild(liD);
+
+                    const liM = document.createElement('li');
+                    liM.className = 'text-sm text-gray-400 text-center p-6';
+                    liM.textContent = 'Ninguém online agora';
+                    fragMobile.appendChild(liM);
                 }
-                lista.replaceChildren(frag);
+
+                listaDesktop.replaceChildren(fragDesktop);
+                listaMobile.replaceChildren(fragMobile);
                 contador.textContent = total;
+                badgeOnlineMobile.textContent = total;
             }, (err) => console.error('Erro listener usuários:', err));
         }
 
         // ====== INDICADOR "DIGITANDO" ======
-        const EXPIRACAO_DIGITANDO_MS = 8000; // ignora entradas antigas (>8s)
+        const EXPIRACAO_DIGITANDO_MS = 8000;
 
         function iniciarListenerDigitando() {
             if (unsubscribeDigitando) unsubscribeDigitando();
@@ -947,7 +1045,7 @@
 
                 snapshot.forEach((docSnap) => {
                     const d = docSnap.data();
-                    if (d.uid === usuarioAtual.uid) return; // não mostra eu mesmo
+                    if (d.uid === usuarioAtual.uid) return;
                     const ts = d.atualizadoEm?.toMillis?.() || 0;
                     if (agora - ts < EXPIRACAO_DIGITANDO_MS) {
                         nomes.push(d.nome || 'Alguém');
@@ -975,7 +1073,6 @@
             }, (err) => console.error('Erro listener digitando:', err));
         }
 
-        // Marca que estou digitando (com throttle)
         function marcarDigitando() {
             if (!usuarioAtual || !perfilCache) return;
             if (digitandoAtivo) return;
