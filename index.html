@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
     <title>Chat Top Mundial 🌍 — Conectando o Mundo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
@@ -29,38 +30,43 @@
             --cor-genero-neutro: #8b5cf6;
         }
 
+        html, body { -webkit-tap-highlight-color: transparent; }
         body {
             background: linear-gradient(135deg, var(--cor-fundo-1) 0%, var(--cor-fundo-2) 50%, var(--cor-fundo-3) 100%);
+            background-attachment: fixed;
             min-height: 100vh;
             transition: background 0.5s ease;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        @keyframes brilho {
-            0%, 100% { opacity: 1; text-shadow: 0 0 5px var(--cor-brilho-1), 0 0 10px var(--cor-brilho-1); }
-            50% { opacity: 0.8; text-shadow: 0 0 10px var(--cor-brilho-2), 0 0 20px var(--cor-brilho-2); }
-        }
         @keyframes flutuar {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        @keyframes brilhaBorda {
-            0% { box-shadow: 0 0 5px var(--cor-brilho-1), inset 0 0 5px var(--cor-brilho-1); }
-            25% { box-shadow: 0 0 5px var(--cor-brilho-2), inset 0 0 5px var(--cor-brilho-2); }
-            50% { box-shadow: 0 0 5px var(--cor-brilho-3), inset 0 0 5px var(--cor-brilho-3); }
-            75% { box-shadow: 0 0 5px var(--cor-brilho-4), inset 0 0 5px var(--cor-brilho-4); }
-            100% { box-shadow: 0 0 5px var(--cor-brilho-1), inset 0 0 5px var(--cor-brilho-1); }
+            0%, 100% { transform: translate3d(0,0,0); }
+            50% { transform: translate3d(0,-8px,0); }
         }
         @keyframes coracaoPulsar {
             0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.2); }
+            50% { transform: scale(1.15); }
+        }
+        @keyframes brilhoSimples {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        /* Animação dos pontinhos do "digitando" */
+        @keyframes pisca {
+            0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+            40% { opacity: 1; transform: translateY(-2px); }
         }
 
-        .titulo-brilhante { animation: brilho 2s ease-in-out infinite; color: var(--cor-texto-titulo); }
-        .flutuar { animation: flutuar 3s ease-in-out infinite; }
-        .borda-brilhante { animation: brilhaBorda 3s linear infinite; }
-        .coracao-pulsar { animation: coracaoPulsar 1s ease-in-out infinite; }
+        .flutuar { animation: flutuar 3s ease-in-out infinite; will-change: transform; }
+        .coracao-pulsar { animation: coracaoPulsar 1.5s ease-in-out infinite; will-change: transform; }
 
-        .mensagem { border-radius: 22px; max-width: 75%; position: relative; word-wrap: break-word; }
+        @media (min-width: 768px) {
+            .titulo-brilhante { animation: brilhoSimples 2.5s ease-in-out infinite; color: var(--cor-texto-titulo); }
+        }
+        .titulo-brilhante { color: var(--cor-texto-titulo); }
+
+        .mensagem { border-radius: 22px; max-width: 78%; position: relative; word-wrap: break-word; }
         .mensagem-enviada {
             background: linear-gradient(135deg, var(--cor-msg-enviada-1) 0%, var(--cor-msg-enviada-2) 100%);
             color: white; border-bottom-right-radius: 6px; margin-left: auto;
@@ -71,23 +77,27 @@
         }
 
         .estrela {
-            position: absolute; width: 4px; height: 4px; background: white; border-radius: 50%;
-            animation: brilho 2s ease-in-out infinite;
+            position: absolute; width: 3px; height: 3px;
+            background: white; border-radius: 50%; opacity: 0.6;
+            will-change: opacity;
         }
 
         .captcha-texto {
-            font-family: 'Comic Sans MS', cursive; font-size: 1.8rem; letter-spacing: 4px; font-weight: bold;
+            font-family: 'Comic Sans MS', cursive; font-size: 1.6rem; letter-spacing: 3px; font-weight: bold;
             background: linear-gradient(45deg, var(--cor-brilho-1), var(--cor-brilho-2), var(--cor-brilho-3));
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             background-clip: text; user-select: none;
         }
 
+        .area-chat { scroll-behavior: auto; }
         .area-chat::-webkit-scrollbar { width: 6px; }
         .area-chat::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
         .area-chat::-webkit-scrollbar-thumb {
             background: linear-gradient(180deg, var(--cor-primaria), var(--cor-secundaria));
             border-radius: 10px;
         }
+
+        .msg-item { contain: layout style paint; content-visibility: auto; contain-intrinsic-size: 60px; }
 
         input[type="radio"]:checked + div.masc { border-color: var(--cor-genero-masc); background: #dbeafe; }
         input[type="radio"]:checked + div.masc .fa-mars { color: var(--cor-genero-masc); }
@@ -102,125 +112,177 @@
         }
         .btn-primario {
             background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria));
-            transition: all 0.3s ease;
+            transition: filter 0.2s ease, transform 0.2s ease;
         }
-        .btn-primario:hover { filter: brightness(1.1); transform: scale(1.03); }
+        .btn-primario:hover { filter: brightness(1.08); }
+        .btn-primario:active { transform: scale(0.97); }
 
         #btnTema {
-            position: fixed; top: 16px; right: 16px; z-index: 9999;
+            position: fixed; top: 12px; right: 12px; z-index: 9999;
             width: 44px; height: 44px; border-radius: 50%; background: white;
             box-shadow: 0 4px 14px rgba(0,0,0,0.15); display: flex; align-items: center;
             justify-content: center; font-size: 1.2rem; cursor: pointer;
-            transition: transform 0.2s ease; border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
+            border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
+            transition: transform 0.2s ease;
         }
-        #btnTema:hover { transform: scale(1.1) rotate(15deg); }
+        #btnTema:active { transform: scale(0.9); }
 
-        .painel-online { background: rgba(255,255,255,0.95); border-left: 1px solid #e5e7eb; }
+        .painel-online { background: #ffffff; border-left: 1px solid #e5e7eb; }
+        @media (min-width: 768px) { .painel-online { background: rgba(255,255,255,0.95); } }
+
         .avatar-online {
             width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center;
             justify-content: center; color: white; font-weight: 600; font-size: 0.8rem;
             position: relative; flex-shrink: 0;
         }
         .avatar-online::after {
-            content: ''; position: absolute; bottom: 0; right: 0; width: 10px; height: 10px;
+            content: ''; position: absolute; bottom: 0; right: 0; width: 9px; height: 9px;
             border-radius: 50%; background: #22c55e; border: 2px solid white;
         }
-        .avatar-online.offline::after { background: #9ca3af; }
 
         .tab-ativa {
             border-bottom: 3px solid var(--cor-primaria);
             color: var(--cor-primaria);
             font-weight: 600;
         }
+
+        .card-glass { background: #ffffff; }
+        @media (min-width: 768px) {
+            .card-glass {
+                background: rgba(255,255,255,0.9);
+                -webkit-backdrop-filter: blur(12px);
+                backdrop-filter: blur(12px);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .borda-brilhante { animation: bordaDesktop 4s linear infinite; }
+            @keyframes bordaDesktop {
+                0%   { box-shadow: 0 0 6px var(--cor-brilho-1); }
+                50%  { box-shadow: 0 0 12px var(--cor-brilho-3); }
+                100% { box-shadow: 0 0 6px var(--cor-brilho-1); }
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+
+        @media (max-width: 767px) {
+            #telaChat > div { height: 92vh; max-height: none; }
+            .mensagem { max-width: 85%; }
+        }
+
+        /* ===== Botão "carregar mais" ===== */
+        #btnCarregarMais {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #btnCarregarMais:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ===== Indicador "digitando" ===== */
+        .dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            margin: 0 1px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: pisca 1.2s infinite;
+        }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        #indicadorDigitando {
+            min-height: 20px;
+            transition: opacity 0.2s ease;
+        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
+<body class="flex items-center justify-center min-h-screen p-3 md:p-4">
     <div id="estrelas" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
-    <button id="btnTema" title="Mudar cor do tema">
+    <button id="btnTema" title="Mudar cor do tema" aria-label="Mudar tema">
         <i class="fa fa-paint-brush"></i>
     </button>
 
     <!-- ================= TELA DE LOGIN / CADASTRO ================= -->
     <div id="telaLogin" class="w-full max-w-md relative z-10">
-        <div class="bg-white/90 backdrop-blur-md rounded-3xl p-8 shadow-2xl borda-brilhante">
-            <div class="text-center mb-6">
+        <div class="card-glass rounded-3xl p-6 md:p-8 shadow-2xl borda-brilhante">
+            <div class="text-center mb-5 md:mb-6">
                 <span class="text-4xl flutuar inline-block">🌍</span>
                 <span class="text-3xl flutuar inline-block" style="animation-delay: 0.3s">✈️</span>
                 <span class="text-4xl flutuar inline-block" style="animation-delay: 0.6s">💖</span>
             </div>
 
-            <h1 class="text-3xl font-bold text-center mb-2 titulo-brilhante">Chat Top Mundial</h1>
-            <p class="text-center text-gray-600 mb-6">Conectando o mundo em uma só conversa 🌎</p>
+            <h1 class="text-2xl md:text-3xl font-bold text-center mb-1 titulo-brilhante">Chat Top Mundial</h1>
+            <p class="text-center text-gray-600 mb-5 text-sm md:text-base">Conectando o mundo em uma só conversa 🌎</p>
 
-            <!-- Abas Entrar / Cadastrar -->
-            <div class="flex mb-6 border-b border-gray-200">
-                <button id="tabEntrar" class="flex-1 py-2 tab-ativa transition-all">
+            <div class="flex mb-5 border-b border-gray-200">
+                <button id="tabEntrar" class="flex-1 py-2 tab-ativa transition-all text-sm md:text-base">
                     <i class="fa fa-sign-in mr-1"></i> Entrar
                 </button>
-                <button id="tabCadastrar" class="flex-1 py-2 text-gray-500 hover:text-indigo-500 transition-all">
+                <button id="tabCadastrar" class="flex-1 py-2 text-gray-500 hover:text-indigo-500 transition-all text-sm md:text-base">
                     <i class="fa fa-user-plus mr-1"></i> Cadastrar
                 </button>
             </div>
 
-            <!-- FORMULÁRIO -->
-            <form id="formAuth" class="space-y-4">
-                <!-- Nome (só cadastro) -->
+            <form id="formAuth" class="space-y-3 md:space-y-4">
                 <div id="campoNome" class="relative hidden">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xl">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-lg">
                         <i class="fa fa-user"></i>
                     </span>
                     <input type="text" id="nome" placeholder="Seu nome" maxlength="30"
-                        class="w-full pl-12 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                        class="w-full pl-11 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                 </div>
 
-                <!-- Email -->
                 <div class="relative">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xl">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-lg">
                         <i class="fa fa-envelope"></i>
                     </span>
-                    <input type="email" id="email" placeholder="Email" autocomplete="email"
-                        class="w-full pl-12 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                    <input type="email" id="email" placeholder="Email" autocomplete="email" inputmode="email"
+                        class="w-full pl-11 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                 </div>
 
-                <!-- Senha -->
                 <div class="relative">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-xl">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-lg">
                         <i class="fa fa-lock"></i>
                     </span>
                     <input type="password" id="senha" placeholder="Senha (mín. 6 caracteres)" minlength="6" autocomplete="current-password"
-                        class="w-full pl-12 pr-12 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
+                        class="w-full pl-11 pr-12 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                     <button type="button" id="mostrarSenha" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-indigo-500">
                         <i class="fa fa-eye"></i>
                     </button>
                 </div>
 
-                <!-- Gênero (só cadastro) -->
-                <div id="campoGenero" class="flex justify-center gap-6 py-2 hidden">
-                    <label class="cursor-pointer group">
+                <div id="campoGenero" class="flex justify-center gap-5 py-1 hidden">
+                    <label class="cursor-pointer">
                         <input type="radio" name="genero" value="masc" class="hidden">
-                        <div class="masc w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-blue-300">
-                            <i class="fa fa-mars text-2xl text-gray-500"></i>
+                        <div class="masc w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all">
+                            <i class="fa fa-mars text-xl md:text-2xl text-gray-500"></i>
                         </div>
                     </label>
-                    <label class="cursor-pointer group">
+                    <label class="cursor-pointer">
                         <input type="radio" name="genero" value="fem" class="hidden">
-                        <div class="fem w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-sky-300">
-                            <i class="fa fa-venus text-2xl text-gray-500"></i>
+                        <div class="fem w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all">
+                            <i class="fa fa-venus text-xl md:text-2xl text-gray-500"></i>
                         </div>
                     </label>
-                    <label class="cursor-pointer group">
+                    <label class="cursor-pointer">
                         <input type="radio" name="genero" value="neutro" class="hidden">
-                        <div class="neutro w-16 h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all group-hover:border-purple-300">
-                            <i class="fa fa-genderless text-2xl text-gray-500"></i>
+                        <div class="neutro w-14 h-14 md:w-16 md:h-16 flex items-center justify-center rounded-full border-2 border-gray-300 transition-all">
+                            <i class="fa fa-genderless text-xl md:text-2xl text-gray-500"></i>
                         </div>
                     </label>
                 </div>
 
-                <!-- Captcha (só cadastro) -->
-                <div id="campoCaptcha" class="bg-gradient-to-r from-indigo-50 to-sky-50 p-4 rounded-xl border border-indigo-100 hidden">
-                    <p class="text-sm text-gray-600 mb-2 text-center">🔒 Resolva a operação abaixo:</p>
-                    <div class="flex items-center justify-center gap-3 mb-3">
+                <div id="campoCaptcha" class="bg-gradient-to-r from-indigo-50 to-sky-50 p-3 md:p-4 rounded-xl border border-indigo-100 hidden">
+                    <p class="text-xs md:text-sm text-gray-600 mb-2 text-center">🔒 Resolva a operação abaixo:</p>
+                    <div class="flex items-center justify-center gap-3 mb-2">
                         <div id="captchaDisplay" class="captcha-texto select-none px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
                             3 + 4 = ?
                         </div>
@@ -228,28 +290,25 @@
                             <i class="fa fa-refresh"></i>
                         </button>
                     </div>
-                    <input type="number" id="captchaInput" placeholder="Digite o resultado..."
+                    <input type="number" id="captchaInput" placeholder="Digite o resultado..." inputmode="numeric"
                         class="w-full px-4 py-2 rounded-lg border border-indigo-200 focus:border-indigo-500 focus:outline-none text-center text-lg">
                 </div>
 
-                <!-- Botão submit -->
                 <button type="submit" id="btnAuth"
-                    class="btn-primario w-full py-3 text-white rounded-full font-semibold shadow-lg disabled:opacity-50">
-                    Entrar <i class="fa fa-paper-plane ml-2"></i>
+                    class="btn-primario w-full py-3 text-white rounded-full font-semibold shadow-lg disabled:opacity-50 text-base">
+                    Entrar <i class="fa fa-sign-in ml-2"></i>
                 </button>
 
-                <!-- Erro -->
                 <p id="msgErro" class="text-center text-sm text-red-500 hidden"></p>
             </form>
 
-            <!-- Recuperar senha -->
-            <p class="text-center text-sm mt-4">
+            <p class="text-center text-sm mt-3">
                 <a href="#" id="linkRecuperar" class="text-indigo-600 hover:underline text-xs">
                     <i class="fa fa-key"></i> Esqueci minha senha
                 </a>
             </p>
 
-            <p class="text-center text-xs text-gray-500 mt-3">
+            <p class="text-center text-xs text-gray-500 mt-2">
                 <i class="fa fa-shield"></i> Protegido por Firebase Auth
             </p>
         </div>
@@ -257,41 +316,44 @@
 
     <!-- ================= TELA DO CHAT ================= -->
     <div id="telaChat" class="hidden w-full max-w-4xl relative z-10">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
-            <div class="bg-gradient-primario text-white p-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="text-2xl coracao-pulsar">🌍</span>
+        <div class="card-glass rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
+            <div class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
                     <div>
-                        <h2 class="font-bold text-lg">Chat Top Mundial</h2>
-                        <p class="text-sm text-white/80" id="boasVindas">Conectando o mundo em uma só conversa</p>
+                        <h2 class="font-bold text-base md:text-lg">Chat Top Mundial</h2>
+                        <p class="text-xs md:text-sm text-white/80" id="boasVindas">Conectando o mundo</p>
                     </div>
                 </div>
-                <button id="sairChat" class="text-white/80 hover:text-white text-xl" title="Sair">
+                <button id="sairChat" class="text-white/80 hover:text-white text-xl p-2" title="Sair" aria-label="Sair">
                     <i class="fa fa-sign-out"></i>
                 </button>
             </div>
 
             <div class="flex flex-1 overflow-hidden">
-                <div class="flex-1 flex flex-col">
-                    <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
+                <div class="flex-1 flex flex-col min-w-0">
+                    <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
 
-                    <div class="p-4 border-t border-gray-200 bg-white">
+                    <!-- Indicador "digitando" -->
+                    <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
+
+                    <div class="p-2 md:p-4 border-t border-gray-200 bg-white">
                         <form id="formMensagem" class="flex items-center gap-2">
-                            <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000"
-                                class="flex-1 px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all">
-                            <button type="submit"
-                                class="btn-primario w-12 h-12 flex items-center justify-center text-white rounded-full">
+                            <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000" autocomplete="off"
+                                class="flex-1 min-w-0 px-4 md:px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
+                            <button type="submit" aria-label="Enviar"
+                                class="btn-primario w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-white rounded-full flex-shrink-0">
                                 <i class="fa fa-paper-plane"></i>
                             </button>
                         </form>
                     </div>
                 </div>
 
-                <aside class="painel-online w-56 hidden md:flex flex-col">
+                <aside class="painel-online w-52 md:w-56 hidden md:flex flex-col">
                     <div class="p-3 border-b border-gray-100 bg-indigo-50/60">
                         <h3 class="text-sm font-semibold text-indigo-700 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
-                            Usuários Online
+                            Online
                             <span id="contadorOnline" class="ml-auto text-xs bg-indigo-600 text-white px-2 py-0.5 rounded-full">0</span>
                         </h3>
                     </div>
@@ -303,7 +365,6 @@
 
     <!-- ======================= SCRIPT ======================= -->
     <script type="module">
-        // ====== IMPORTS FIREBASE ======
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import {
             getAuth,
@@ -315,10 +376,10 @@
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
-            onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc
+            onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc,
+            startAfter, deleteDoc, getDocs, where
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-        // ====== CONFIG FIREBASE ======
         const firebaseConfig = {
             apiKey: "AIzaSyBAjfpL-GL15CI4o89-FnHQD0n1n7_vAAE",
             authDomain: "chat-global-e2bbb.firebaseapp.com",
@@ -332,17 +393,26 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ====== ESTRELAS DE FUNDO ======
-        const containerEstrelas = document.getElementById('estrelas');
-        for (let i = 0; i < 60; i++) {
-            const estrela = document.createElement('div');
-            estrela.classList.add('estrela');
-            estrela.style.left = Math.random() * 100 + '%';
-            estrela.style.top = Math.random() * 100 + '%';
-            estrela.style.animationDelay = Math.random() * 2 + 's';
-            estrela.style.width = Math.random() * 4 + 2 + 'px';
-            estrela.style.height = estrela.style.width;
-            containerEstrelas.appendChild(estrela);
+        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+        const prefereReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ====== ESTRELAS ======
+        if (!prefereReduzido) {
+            const containerEstrelas = document.getElementById('estrelas');
+            const qtdEstrelas = isMobile ? 12 : 40;
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < qtdEstrelas; i++) {
+                const estrela = document.createElement('div');
+                estrela.className = 'estrela';
+                estrela.style.left = Math.random() * 100 + '%';
+                estrela.style.top = Math.random() * 100 + '%';
+                estrela.style.animation = `brilhoSimples ${2 + Math.random() * 2}s ease-in-out ${Math.random() * 2}s infinite`;
+                const tam = Math.random() * 3 + 2;
+                estrela.style.width = tam + 'px';
+                estrela.style.height = tam + 'px';
+                frag.appendChild(estrela);
+            }
+            containerEstrelas.appendChild(frag);
         }
 
         // ====== TEMAS ======
@@ -403,9 +473,6 @@
         document.getElementById('btnTema').addEventListener('click', () => {
             temaAtual = (temaAtual + 1) % temas.length;
             aplicarTema(temaAtual);
-            const btn = document.getElementById('btnTema');
-            btn.style.transform = 'scale(1.3) rotate(180deg)';
-            setTimeout(() => { btn.style.transform = ''; }, 300);
         });
 
         // ====== CAPTCHA ======
@@ -446,7 +513,7 @@
                 : '<i class="fa fa-eye-slash"></i>';
         });
 
-        // ====== ABAS ENTRAR / CADASTRAR ======
+        // ====== ABAS ======
         let modoCadastro = false;
         const tabEntrar = document.getElementById('tabEntrar');
         const tabCadastrar = document.getElementById('tabCadastrar');
@@ -471,9 +538,7 @@
                 ? 'Cadastrar <i class="fa fa-user-plus ml-2"></i>'
                 : 'Entrar <i class="fa fa-sign-in ml-2"></i>';
 
-            inputSenha.placeholder = cadastro
-                ? 'Senha (mín. 6 caracteres)'
-                : 'Senha';
+            inputSenha.placeholder = cadastro ? 'Senha (mín. 6 caracteres)' : 'Senha';
             inputSenha.autocomplete = cadastro ? 'new-password' : 'current-password';
 
             msgErro.classList.add('hidden');
@@ -486,7 +551,6 @@
             msgErro.classList.remove('hidden');
         }
 
-        // Traduz erros do Firebase
         function traduzirErro(code) {
             const map = {
                 'auth/email-already-in-use': 'Este email já está cadastrado. Faça login.',
@@ -506,6 +570,19 @@
         let usuarioAtual = null;
         let unsubscribeMensagens = null;
         let unsubscribeUsuarios = null;
+        let unsubscribeDigitando = null;
+        let perfilCache = null;
+
+        // Paginação
+        const TAMANHO_PAGINA = 30;
+        let primeiraPaginaDocs = [];        // docs da primeira página (mais recentes), ordem cronológica
+        let todasMensagens = [];             // todas as carregadas (ordem cronológica)
+        let ultimoDocMaisAntigo = null;      // cursor para carregar mais antigas
+        let semMaisAntigas = false;
+
+        // Digitando
+        let timerDigitando = null;
+        let digitandoAtivo = false;
 
         const telaLogin = document.getElementById('telaLogin');
         const telaChat = document.getElementById('telaChat');
@@ -513,8 +590,8 @@
         const formMensagem = document.getElementById('formMensagem');
         const entradaMensagem = document.getElementById('entradaMensagem');
         const areaMensagens = document.getElementById('areaMensagens');
+        const indicadorDigitando = document.getElementById('indicadorDigitando');
 
-        // ====== CORES ALEATÓRIAS ======
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
         function corAleatoria(nome) {
@@ -523,7 +600,13 @@
             return coresAvatar[soma % coresAvatar.length];
         }
 
-        // ====== SUBMIT DO FORMULÁRIO (LOGIN OU CADASTRO) ======
+        function escapeHTML(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+            })[c]);
+        }
+
+        // ====== SUBMIT LOGIN/CADASTRO ======
         formAuth.addEventListener('submit', async (e) => {
             e.preventDefault();
             msgErro.classList.add('hidden');
@@ -540,7 +623,6 @@
                 return;
             }
 
-            // Validações extras só no cadastro
             let nome = '', genero = '';
             if (modoCadastro) {
                 nome = document.getElementById('nome').value.trim();
@@ -568,9 +650,7 @@
 
             try {
                 if (modoCadastro) {
-                    // ---- CADASTRO ----
                     const cred = await createUserWithEmailAndPassword(auth, email, senha);
-                    // Cria o perfil no Firestore
                     await setDoc(doc(db, 'usuarios', cred.user.uid), {
                         uid: cred.user.uid,
                         nome: nome,
@@ -581,14 +661,13 @@
                         ultimoAcesso: serverTimestamp()
                     });
                 } else {
-                    // ---- LOGIN ----
                     const cred = await signInWithEmailAndPassword(auth, email, senha);
-                    // Atualiza online
-                    await updateDoc(doc(db, 'usuarios', cred.user.uid), {
-                        online: true,
-                        ultimoAcesso: serverTimestamp()
-                    }).catch(async () => {
-                        // Se por algum motivo o perfil não existir, cria
+                    try {
+                        await updateDoc(doc(db, 'usuarios', cred.user.uid), {
+                            online: true,
+                            ultimoAcesso: serverTimestamp()
+                        });
+                    } catch (_) {
                         await setDoc(doc(db, 'usuarios', cred.user.uid), {
                             uid: cred.user.uid,
                             nome: email.split('@')[0],
@@ -598,9 +677,8 @@
                             criadoEm: serverTimestamp(),
                             ultimoAcesso: serverTimestamp()
                         });
-                    });
+                    }
                 }
-                // Transição feita no onAuthStateChanged
             } catch (err) {
                 console.error(err);
                 mostrarErro(traduzirErro(err.code));
@@ -615,10 +693,7 @@
         document.getElementById('linkRecuperar').addEventListener('click', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value.trim();
-            if (!email) {
-                mostrarErro('Digite seu email acima para recuperar a senha.');
-                return;
-            }
+            if (!email) { mostrarErro('Digite seu email acima para recuperar a senha.'); return; }
             try {
                 await sendPasswordResetEmail(auth, email);
                 alert('Email de recuperação enviado para ' + email + '. Verifique sua caixa de entrada.');
@@ -628,27 +703,37 @@
             }
         });
 
-        // ====== OBSERVA ESTADO DE AUTENTICAÇÃO ======
+        // ====== AUTH STATE ======
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 usuarioAtual = user;
                 telaLogin.classList.add('hidden');
                 telaChat.classList.remove('hidden');
 
-                // Boas-vindas com nome
                 try {
                     const snap = await getDoc(doc(db, 'usuarios', user.uid));
-                    const nome = snap.exists() ? snap.data().nome : user.email;
+                    perfilCache = snap.exists() ? snap.data() : null;
+                    const nome = perfilCache?.nome || user.email;
                     document.getElementById('boasVindas').textContent = `Olá, ${nome}! 🌎`;
                 } catch (_) {}
 
+                // Reset paginação
+                todasMensagens = [];
+                primeiraPaginaDocs = [];
+                ultimoDocMaisAntigo = null;
+                semMaisAntigas = false;
+
                 iniciarListenerMensagens();
                 iniciarListenerUsuarios();
+                iniciarListenerDigitando();
                 document.getElementById('entradaMensagem').focus();
             } else {
                 usuarioAtual = null;
+                perfilCache = null;
                 if (unsubscribeMensagens) { unsubscribeMensagens(); unsubscribeMensagens = null; }
                 if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
+                if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
+                pararDigitando();
                 telaChat.classList.add('hidden');
                 telaLogin.classList.remove('hidden');
                 btnAuth.disabled = false;
@@ -658,63 +743,157 @@
             }
         });
 
-        // ====== LISTENER MENSAGENS ======
+        // ====== BOTÃO "CARREGAR MAIS" ======
+        function criarBotaoCarregarMais() {
+            const btn = document.createElement('button');
+            btn.id = 'btnCarregarMais';
+            btn.className = 'w-full text-center text-sm text-indigo-600 hover:text-indigo-800 py-2 font-medium';
+            btn.innerHTML = '<i class="fa fa-arrow-up mr-1"></i> Carregar mensagens anteriores';
+            btn.addEventListener('click', carregarMaisAntigas);
+            return btn;
+        }
+
+        // ====== LISTENER MENSAGENS (primeira página: 30 mais recentes) ======
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
             const q = query(
                 collection(db, 'mensagens'),
-                orderBy('criadoEm', 'asc'),
-                limit(300)
+                orderBy('criadoEm', 'desc'),
+                limit(TAMANHO_PAGINA)
             );
 
             unsubscribeMensagens = onSnapshot(q, (snapshot) => {
-                areaMensagens.innerHTML = '';
+                primeiraPaginaDocs = snapshot.docs; // desc
 
-                const sys = document.createElement('div');
-                sys.className = 'flex items-start gap-2';
-                sys.innerHTML = `
-                    <span class="text-2xl">👋</span>
-                    <div class="mensagem mensagem-recebida px-4 py-3">
-                        <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
-                        <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Conecte-se com pessoas do mundo todo. Compartilhe histórias, dúvidas e conquistas! 🌍✈️</p>
-                    </div>`;
-                areaMensagens.appendChild(sys);
-
-                snapshot.forEach((docSnap) => {
-                    const m = docSnap.data();
-                    const ehMinha = m.uid === usuarioAtual.uid;
-                    const div = document.createElement('div');
-                    div.className = ehMinha ? 'flex justify-end' : 'flex items-start gap-2';
-
-                    const hora = m.criadoEm?.toDate
-                        ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
-                        : '';
-
-                    const textoSeguro = (m.texto || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-                    if (ehMinha) {
-                        div.innerHTML = `
-                            <div class="mensagem mensagem-enviada px-4 py-3">
-                                <p>${textoSeguro}</p>
-                                <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
-                            </div>`;
-                    } else {
-                        const inicial = (m.nome || '?').charAt(0).toUpperCase();
-                        const nomeSeguro = (m.nome || 'Anônimo').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-                        div.innerHTML = `
-                            <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
-                            <div class="mensagem mensagem-recebida px-4 py-3">
-                                <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
-                                <p>${textoSeguro}</p>
-                                <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                            </div>`;
-                    }
-                    areaMensagens.appendChild(div);
+                // Monta "todasMensagens" = antigas carregadas + primeira página (cronológico)
+                const antigas = todasMensagens.filter(m => {
+                    if (!primeiraPaginaDocs.length) return true;
+                    const maisAntigaNova = primeiraPaginaDocs[primeiraPaginaDocs.length - 1];
+                    const tNova = maisAntigaNova.data().criadoEm?.toMillis?.() || 0;
+                    const tMsg = m.criadoEm?.toMillis?.() || 0;
+                    return tMsg < tNova;
                 });
 
-                areaMensagens.scrollTop = areaMensagens.scrollHeight;
+                const novas = snapshot.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
+                todasMensagens = [...antigas, ...novas];
+
+                // Cursor para carregar mais antigas = doc mais antigo da primeira página
+                if (snapshot.docs.length > 0) {
+                    ultimoDocMaisAntigo = snapshot.docs[snapshot.docs.length - 1];
+                }
+                if (snapshot.docs.length < TAMANHO_PAGINA) {
+                    semMaisAntigas = true;
+                }
+
+                renderizarMensagens();
+                rolarParaFimSePerto();
             }, (err) => console.error('Erro listener mensagens:', err));
+        }
+
+        // ====== CARREGAR MAIS ANTIGAS ======
+        async function carregarMaisAntigas() {
+            if (!ultimoDocMaisAntigo || semMaisAntigas) return;
+            const btn = document.getElementById('btnCarregarMais');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> Carregando...'; }
+
+            const alturaAntes = areaMensagens.scrollHeight;
+            const scrollAntes = areaMensagens.scrollTop;
+
+            try {
+                const q = query(
+                    collection(db, 'mensagens'),
+                    orderBy('criadoEm', 'desc'),
+                    startAfter(ultimoDocMaisAntigo),
+                    limit(TAMANHO_PAGINA)
+                );
+                const snap = await getDocs(q);
+
+                if (snap.empty || snap.docs.length < TAMANHO_PAGINA) {
+                    semMaisAntigas = true;
+                }
+
+                if (!snap.empty) {
+                    ultimoDocMaisAntigo = snap.docs[snap.docs.length - 1];
+                    const maisAntigas = snap.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
+                    todasMensagens = [...maisAntigas, ...todasMensagens];
+                    renderizarMensagens();
+
+                    // Preserva posição do scroll
+                    requestAnimationFrame(() => {
+                        const alturaDepois = areaMensagens.scrollHeight;
+                        areaMensagens.scrollTop = scrollAntes + (alturaDepois - alturaAntes);
+                    });
+                } else {
+                    renderizarMensagens();
+                }
+            } catch (err) {
+                console.error('Erro ao carregar mais:', err);
+                alert('Erro ao carregar mensagens anteriores.');
+            }
+        }
+
+        // ====== RENDERIZAÇÃO ======
+        function renderizarMensagens() {
+            const frag = document.createDocumentFragment();
+
+            // Botão "carregar mais" (se ainda tem antigas)
+            if (!semMaisAntigas && todasMensagens.length >= TAMANHO_PAGINA) {
+                frag.appendChild(criarBotaoCarregarMais());
+            }
+
+            // Mensagem do sistema
+            const sys = document.createElement('div');
+            sys.className = 'flex items-start gap-2 msg-item';
+            sys.innerHTML = `
+                <span class="text-2xl">👋</span>
+                <div class="mensagem mensagem-recebida px-4 py-3">
+                    <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
+                    <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Conecte-se com pessoas do mundo todo! 🌍✈️</p>
+                </div>`;
+            frag.appendChild(sys);
+
+            todasMensagens.forEach((m) => {
+                const ehMinha = m.uid === usuarioAtual.uid;
+                const div = document.createElement('div');
+                div.className = (ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item');
+
+                const hora = m.criadoEm?.toDate
+                    ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
+                    : '';
+
+                const textoSeguro = escapeHTML(m.texto || '');
+
+                if (ehMinha) {
+                    div.innerHTML = `
+                        <div class="mensagem mensagem-enviada px-3 md:px-4 py-2 md:py-3">
+                            <p>${textoSeguro}</p>
+                            <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
+                        </div>`;
+                } else {
+                    const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
+                    const nomeSeguro = escapeHTML(m.nome || 'Anônimo');
+                    div.innerHTML = `
+                        <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
+                        <div class="mensagem mensagem-recebida px-3 md:px-4 py-2 md:py-3">
+                            <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
+                            <p>${textoSeguro}</p>
+                            <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
+                        </div>`;
+                }
+                frag.appendChild(div);
+            });
+
+            areaMensagens.replaceChildren(frag);
+        }
+
+        function rolarParaFimSePerto() {
+            const pertoDoFim = areaMensagens.scrollHeight - areaMensagens.scrollTop - areaMensagens.clientHeight < 200;
+            if (pertoDoFim) {
+                requestAnimationFrame(() => {
+                    areaMensagens.scrollTop = areaMensagens.scrollHeight;
+                });
+            }
         }
 
         // ====== LISTENER USUÁRIOS ONLINE ======
@@ -726,31 +905,112 @@
             unsubscribeUsuarios = onSnapshot(q, (snapshot) => {
                 const lista = document.getElementById('listaOnline');
                 const contador = document.getElementById('contadorOnline');
-                lista.innerHTML = '';
+                const frag = document.createDocumentFragment();
 
                 let total = 0;
                 snapshot.forEach((docSnap) => {
                     const u = docSnap.data();
                     if (!u.online) return;
                     total++;
-                    const nomeSeguro = (u.nome || 'Anônimo').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                    const nomeSeguro = escapeHTML(u.nome || 'Anônimo');
                     const li = document.createElement('li');
                     li.className = 'flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
                     li.innerHTML = `
-                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${(u.nome||'?').charAt(0).toUpperCase()}</div>
+                        <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${escapeHTML((u.nome||'?').charAt(0).toUpperCase())}</div>
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
                             <p class="text-xs text-green-600">online</p>
                         </div>`;
-                    lista.appendChild(li);
+                    frag.appendChild(li);
                 });
 
                 if (total === 0) {
-                    lista.innerHTML = '<li class="text-xs text-gray-400 text-center p-3">Ninguém online agora</li>';
+                    const li = document.createElement('li');
+                    li.className = 'text-xs text-gray-400 text-center p-3';
+                    li.textContent = 'Ninguém online agora';
+                    frag.appendChild(li);
                 }
+                lista.replaceChildren(frag);
                 contador.textContent = total;
             }, (err) => console.error('Erro listener usuários:', err));
         }
+
+        // ====== INDICADOR "DIGITANDO" ======
+        const EXPIRACAO_DIGITANDO_MS = 8000; // ignora entradas antigas (>8s)
+
+        function iniciarListenerDigitando() {
+            if (unsubscribeDigitando) unsubscribeDigitando();
+
+            unsubscribeDigitando = onSnapshot(collection(db, 'digitando'), (snapshot) => {
+                const agora = Date.now();
+                const nomes = [];
+
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d.uid === usuarioAtual.uid) return; // não mostra eu mesmo
+                    const ts = d.atualizadoEm?.toMillis?.() || 0;
+                    if (agora - ts < EXPIRACAO_DIGITANDO_MS) {
+                        nomes.push(d.nome || 'Alguém');
+                    }
+                });
+
+                if (nomes.length === 0) {
+                    indicadorDigitando.style.opacity = '0';
+                    indicadorDigitando.innerHTML = '';
+                } else if (nomes.length === 1) {
+                    indicadorDigitando.style.opacity = '1';
+                    indicadorDigitando.innerHTML = `
+                        <span class="flex items-center gap-1">
+                            <strong>${escapeHTML(nomes[0])}</strong> está digitando
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                        </span>`;
+                } else {
+                    indicadorDigitando.style.opacity = '1';
+                    indicadorDigitando.innerHTML = `
+                        <span class="flex items-center gap-1">
+                            <strong>${nomes.length} pessoas</strong> estão digitando
+                            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                        </span>`;
+                }
+            }, (err) => console.error('Erro listener digitando:', err));
+        }
+
+        // Marca que estou digitando (com throttle)
+        function marcarDigitando() {
+            if (!usuarioAtual || !perfilCache) return;
+            if (digitandoAtivo) return;
+            digitandoAtivo = true;
+            setDoc(doc(db, 'digitando', usuarioAtual.uid), {
+                uid: usuarioAtual.uid,
+                nome: perfilCache.nome || 'Anônimo',
+                atualizadoEm: serverTimestamp()
+            }).catch(() => {});
+        }
+
+        function pararDigitando() {
+            if (!usuarioAtual) { digitandoAtivo = false; return; }
+            if (!digitandoAtivo) return;
+            digitandoAtivo = false;
+            deleteDoc(doc(db, 'digitando', usuarioAtual.uid)).catch(() => {});
+        }
+
+        entradaMensagem.addEventListener('input', () => {
+            if (!entradaMensagem.value.trim()) {
+                clearTimeout(timerDigitando);
+                pararDigitando();
+                return;
+            }
+            marcarDigitando();
+            clearTimeout(timerDigitando);
+            timerDigitando = setTimeout(() => {
+                pararDigitando();
+            }, 2500);
+        });
+
+        entradaMensagem.addEventListener('blur', () => {
+            clearTimeout(timerDigitando);
+            pararDigitando();
+        });
 
         // ====== ENVIO DE MENSAGEM ======
         formMensagem.addEventListener('submit', async (e) => {
@@ -759,10 +1019,19 @@
             if (!texto || !usuarioAtual) return;
             if (texto.length > 1000) { alert('Mensagem muito longa (máx. 1000).'); return; }
 
+            const btnEnviar = formMensagem.querySelector('button[type="submit"]');
             entradaMensagem.disabled = true;
+            btnEnviar.disabled = true;
+            clearTimeout(timerDigitando);
+            pararDigitando();
+
             try {
-                const snap = await getDoc(doc(db, 'usuarios', usuarioAtual.uid));
-                const perfil = snap.exists() ? snap.data() : { nome:'Anônimo', cor:'#6366f1', genero:'neutro' };
+                let perfil = perfilCache;
+                if (!perfil) {
+                    const snap = await getDoc(doc(db, 'usuarios', usuarioAtual.uid));
+                    perfil = snap.exists() ? snap.data() : { nome:'Anônimo', cor:'#6366f1', genero:'neutro' };
+                    perfilCache = perfil;
+                }
 
                 await addDoc(collection(db, 'mensagens'), {
                     uid: usuarioAtual.uid,
@@ -779,6 +1048,7 @@
                 alert('Erro ao enviar mensagem: ' + err.message);
             } finally {
                 entradaMensagem.disabled = false;
+                btnEnviar.disabled = false;
                 entradaMensagem.focus();
             }
         });
@@ -786,6 +1056,7 @@
         // ====== SAIR ======
         document.getElementById('sairChat').addEventListener('click', async () => {
             try {
+                pararDigitando();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
                         online: false,
@@ -801,11 +1072,21 @@
             }
         });
 
-        // Marca offline ao fechar aba
         window.addEventListener('beforeunload', () => {
             if (usuarioAtual) {
-                updateDoc(doc(db, 'usuarios', usuarioAtual.uid), { online: false })
-                    .catch(() => {});
+                updateDoc(doc(db, 'usuarios', usuarioAtual.uid), { online: false }).catch(() => {});
+                deleteDoc(doc(db, 'digitando', usuarioAtual.uid)).catch(() => {});
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && usuarioAtual) {
+                pararDigitando();
+                updateDoc(doc(db, 'usuarios', usuarioAtual.uid), { online: false }).catch(() => {});
+            } else if (!document.hidden && usuarioAtual) {
+                updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
+                    online: true, ultimoAcesso: serverTimestamp()
+                }).catch(() => {});
             }
         });
     </script>
