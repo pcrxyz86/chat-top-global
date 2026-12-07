@@ -776,21 +776,33 @@
             atualizarBotaoTemporaria();
 
             try {
-                // Garante o documento da conversa (cria se não existir)
                 const refConv = doc(db, 'conversas', convId);
                 const snapConv = await getDoc(refConv);
                 if (!snapConv.exists()) {
-                    // IMPORTANTE: não envie criadoEm/serverTimestamp aqui
                     await setDoc(refConv, {
                         participantes: [usuarioAtual.uid, outroUid]
                     });
                 }
             } catch (err) {
-                console.warn('Não foi possível criar conversa:', err);
-                alert('Não foi possível abrir a conversa: ' + (err.code || err.message));
+                console.warn('Falha ao garantir conversa (seguindo mesmo assim):', err);
+                privadoStatus.textContent = 'conectando…';
             }
 
             iniciarListenerConversa(convId);
+            iniciarListenerMensagensPrivadas(convId);
+
+            const convIdNoMomento = convId;
+            setTimeout(() => {
+                if (
+                    conversaAtual &&
+                    conversaAtual.convId === convIdNoMomento &&
+                    areaMensagensPrivadas.textContent.trim() === 'Carregando conversa…'
+                ) {
+                    areaMensagensPrivadas.innerHTML =
+                        '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
+                }
+            }, 3000);
+
             entradaMensagemPrivada.focus();
         }
 
@@ -859,10 +871,16 @@
                     }, 1800);
                 }
 
+                if (privadoStatus) privadoStatus.textContent = 'conversa privada';
                 renderizarMensagensPrivadas(snapshot.docs);
             }, (err) => {
                 console.error('Erro listener mensagens privadas:', err);
-                areaMensagensPrivadas.innerHTML = `<div class="text-center text-sm text-red-500 py-6">Erro: ${escapeHTML(err.code || err.message)}</div>`;
+                if (privadoStatus) privadoStatus.textContent = 'erro de permissão';
+                areaMensagensPrivadas.innerHTML =
+                    `<div class="text-center text-sm text-red-500 py-6">
+                        Erro ao carregar: <b>${escapeHTML(err.code || err.message)}</b><br>
+                        <span class="text-xs text-gray-500">Verifique as regras do Firestore.</span>
+                    </div>`;
             });
         }
 
@@ -945,7 +963,7 @@
                 await updateDoc(doc(db, 'conversas', conversaAtual.convId), {
                     ultimaMensagem: texto.slice(0, 80),
                     ultimaEm: serverTimestamp()
-                }).catch(() => {});
+                }).catch((e2) => console.warn('updateDoc conversa falhou (ignorado):', e2.code));
 
                 entradaMensagemPrivada.value = '';
 
@@ -955,7 +973,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                alert('Erro ao enviar mensagem privada: ' + (err.code || err.message));
+                alert('Erro ao enviar mensagem privada:\n' + (err.code || err.message));
             } finally {
                 entradaMensagemPrivada.disabled = false;
                 btnEnviar.disabled = false;
