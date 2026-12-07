@@ -133,11 +133,23 @@
         }
         #btnTema:active { transform: scale(0.9); }
 
+        /* Desktop: chat aberto -> canto inferior direito (como antes) */
         body.chat-aberto #btnTema {
             top: auto;
             left: auto;
             bottom: 12px;
             right: 12px;
+        }
+
+        /* Mobile: chat aberto -> canto superior direito, ABAIXO do header,
+           para não sobrepor o botão "sair" nem o botão "enviar" */
+        @media (max-width: 767px) {
+            body.chat-aberto #btnTema {
+                top: 70px;
+                bottom: auto;
+                right: 12px;
+                left: auto;
+            }
         }
 
         .painel-online { background: #ffffff; border-left: 1px solid #e5e7eb; }
