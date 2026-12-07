@@ -83,6 +83,23 @@
             background: #fee2e2; color: #991b1b;
         }
 
+        /* NOVO: mensagem temporária bloqueada até clique */
+        .msg-temp-bloqueada {
+            cursor: pointer;
+            user-select: none;
+        }
+        .msg-temp-bloqueada .conteudo-temp {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-style: italic;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        .msg-temp-bloqueada:active {
+            transform: scale(0.98);
+        }
+
         .estrela {
             position: absolute; width: 3px; height: 3px;
             background: white; border-radius: 50%; opacity: 0.6;
@@ -247,27 +264,19 @@
             flex-shrink: 0;
         }
 
-        #modalPrivado {
-            position: fixed; inset: 0; z-index: 9997;
-            background: rgba(0,0,0,0.55);
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.2s ease;
-            display: flex; align-items: stretch; justify-content: center;
-        }
-        #modalPrivado.aberto { opacity: 1; pointer-events: auto; }
-        #modalPrivado .conteudo {
-            background: #ffffff;
-            width: 100%; max-width: 640px;
-            margin: 12px;
-            border-radius: 22px;
-            display: flex; flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-        }
-        @media (min-width: 768px) {
-            #modalPrivado { align-items: center; }
-            #modalPrivado .conteudo { height: 80vh; max-height: 720px; }
-        }
+        /* NOVO: modo privado ocupa a mesma janela do chat */
+        .modo-privado .painel-online { display: none !important; }
+        .modo-privado #indicadorDigitando { display: none !important; }
+
+        .modo-privado #headerChatPublico { display: none !important; }
+        .modo-privado #headerChatPrivado { display: flex !important; }
+
+        .modo-privado #areaMensagens { display: none !important; }
+        .modo-privado #formMensagem { display: none !important; }
+        .modo-privado #areaMensagensPrivadas { display: block !important; }
+        .modo-privado #formMensagemPrivada { display: flex !important; }
+        .modo-privado #avisoTemporaria { display: block; }
+        .modo-privado #avisoTemporaria.hidden { display: none !important; }
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-3 md:p-4">
@@ -383,8 +392,10 @@
 
     <!-- ================= TELA DO CHAT ================= -->
     <div id="telaChat" class="hidden w-full max-w-4xl relative z-10">
-        <div class="card-glass rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
-            <div class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
+        <div id="cardChat" class="card-glass rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
+
+            <!-- Cabeçalho público -->
+            <div id="headerChatPublico" class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
                 <div class="flex items-center gap-2 md:gap-3">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
                     <div>
@@ -403,14 +414,36 @@
                 </div>
             </div>
 
+            <!-- Cabeçalho privado (substitui o público quando em modo privado) -->
+            <div id="headerChatPrivado" class="bg-gradient-primario text-white p-3 hidden items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
+                        <i class="fa fa-arrow-left"></i>
+                    </button>
+                    <div class="avatar-online" id="privadoAvatar" style="background:#8b5cf6">?</div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm truncate" id="privadoNome">Usuário</h3>
+                        <p class="text-xs text-white/80 truncate" id="privadoStatus">online</p>
+                    </div>
+                </div>
+                <button id="limparConversa" class="text-white/90 hover:text-white text-sm px-2 py-1 rounded-full bg-white/15" title="Limpar conversa">
+                    <i class="fa fa-trash-o"></i>
+                </button>
+            </div>
+
             <div class="flex flex-1 overflow-hidden">
                 <div class="flex-1 flex flex-col min-w-0">
+                    <!-- Área pública -->
                     <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
+
+                    <!-- Área privada (mesma janela) -->
+                    <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40 hidden"></div>
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
 
-                    <div class="p-2 md:p-4 border-t border-gray-200 bg-white">
-                        <form id="formMensagem" class="flex items-center gap-2">
+                    <!-- Form público -->
+                    <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white flex">
+                        <form class="flex items-center gap-2 w-full" id="formMensagemPublica">
                             <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000" autocomplete="off"
                                 class="flex-1 min-w-0 px-4 md:px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                             <button type="submit" aria-label="Enviar"
@@ -419,9 +452,28 @@
                             </button>
                         </form>
                     </div>
+
+                    <!-- Form privado -->
+                    <div id="formMensagemPrivada" class="p-2 border-t border-gray-200 bg-white hidden flex-col">
+                        <form class="flex items-center gap-2 w-full" id="formMensagemPrivadaForm">
+                            <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
+                                class="w-10 h-10 flex items-center justify-center rounded-full border-2 border-gray-300 text-gray-500 hover:text-indigo-500 hover:border-indigo-400 transition flex-shrink-0">
+                                <i class="fa fa-clock-o"></i>
+                            </button>
+                            <input type="text" id="entradaMensagemPrivada" placeholder="Mensagem privada..." maxlength="1000" autocomplete="off"
+                                class="flex-1 min-w-0 px-4 py-2.5 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
+                            <button type="submit" aria-label="Enviar"
+                                class="btn-primario w-10 h-10 flex items-center justify-center text-white rounded-full flex-shrink-0">
+                                <i class="fa fa-paper-plane"></i>
+                            </button>
+                        </form>
+                        <p id="avisoTemporaria" class="text-[11px] text-center text-red-500 mt-1 hidden">
+                            <i class="fa fa-clock-o"></i> Modo temporário ativado — a mensagem será apagada após ser visualizada.
+                        </p>
+                    </div>
                 </div>
 
-                <aside class="painel-online w-56 hidden md:flex flex-col">
+                <aside id="painelOnline" class="painel-online w-56 hidden md:flex flex-col">
                     <div class="p-3 border-b border-gray-100 bg-indigo-50/60">
                         <h3 class="text-sm font-semibold text-indigo-700 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
@@ -448,47 +500,6 @@
                 </button>
             </div>
             <ul id="listaOnlineMobile" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"></ul>
-        </div>
-    </div>
-
-    <!-- ================= MODAL DE CHAT PRIVADO ================= -->
-    <div id="modalPrivado" aria-hidden="true">
-        <div class="conteudo">
-            <div class="bg-gradient-primario text-white p-3 flex items-center justify-between">
-                <div class="flex items-center gap-2 min-w-0">
-                    <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
-                        <i class="fa fa-arrow-left"></i>
-                    </button>
-                    <div class="avatar-online" id="privadoAvatar" style="background:#8b5cf6">?</div>
-                    <div class="min-w-0">
-                        <h3 class="font-bold text-sm truncate" id="privadoNome">Usuário</h3>
-                        <p class="text-xs text-white/80 truncate" id="privadoStatus">online</p>
-                    </div>
-                </div>
-                <button id="limparConversa" class="text-white/90 hover:text-white text-sm px-2 py-1 rounded-full bg-white/15" title="Limpar conversa">
-                    <i class="fa fa-trash-o"></i>
-                </button>
-            </div>
-
-            <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40"></div>
-
-            <div class="p-2 border-t border-gray-200 bg-white">
-                <form id="formMensagemPrivada" class="flex items-center gap-2">
-                    <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
-                        class="w-10 h-10 flex items-center justify-center rounded-full border-2 border-gray-300 text-gray-500 hover:text-indigo-500 hover:border-indigo-400 transition flex-shrink-0">
-                        <i class="fa fa-clock-o"></i>
-                    </button>
-                    <input type="text" id="entradaMensagemPrivada" placeholder="Mensagem privada..." maxlength="1000" autocomplete="off"
-                        class="flex-1 min-w-0 px-4 py-2.5 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
-                    <button type="submit" aria-label="Enviar"
-                        class="btn-primario w-10 h-10 flex items-center justify-center text-white rounded-full flex-shrink-0">
-                        <i class="fa fa-paper-plane"></i>
-                    </button>
-                </form>
-                <p id="avisoTemporaria" class="text-[11px] text-center text-red-500 mt-1 hidden">
-                    <i class="fa fa-clock-o"></i> Modo temporário ativado — a mensagem será apagada após ser visualizada.
-                </p>
-            </div>
         </div>
     </div>
 
@@ -714,8 +725,9 @@
 
         const telaLogin = document.getElementById('telaLogin');
         const telaChat = document.getElementById('telaChat');
+        const cardChat = document.getElementById('cardChat');
         const formAuth = document.getElementById('formAuth');
-        const formMensagem = document.getElementById('formMensagem');
+        const formMensagemPublica = document.getElementById('formMensagemPublica');
         const entradaMensagem = document.getElementById('entradaMensagem');
         const areaMensagens = document.getElementById('areaMensagens');
         const indicadorDigitando = document.getElementById('indicadorDigitando');
@@ -739,13 +751,14 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ====== CHAT PRIVADO ======
-        const modalPrivado = document.getElementById('modalPrivado');
+        // ====== CHAT PRIVADO (mesma janela) ======
+        const headerChatPublico = document.getElementById('headerChatPublico');
+        const headerChatPrivado = document.getElementById('headerChatPrivado');
         const privadoAvatar = document.getElementById('privadoAvatar');
         const privadoNome = document.getElementById('privadoNome');
         const privadoStatus = document.getElementById('privadoStatus');
         const areaMensagensPrivadas = document.getElementById('areaMensagensPrivadas');
-        const formMensagemPrivada = document.getElementById('formMensagemPrivada');
+        const formMensagemPrivadaForm = document.getElementById('formMensagemPrivadaForm');
         const entradaMensagemPrivada = document.getElementById('entradaMensagemPrivada');
         const btnTemporaria = document.getElementById('btnTemporaria');
         const avisoTemporaria = document.getElementById('avisoTemporaria');
@@ -757,10 +770,7 @@
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
 
-        // ===== CONTROLE DE TEMPORÁRIAS =====
-        // Estrutura: idDoc -> { timeout, ref }
-        // Só apaga a temporária quando ela foi REALMENTE renderizada na tela do destinatário
-        // e o modal continua aberto após o tempo de leitura.
+        // Temporárias aguardando clique para revelar
         const temporariasPendentes = new Map();
 
         function cancelarTemporariasPendentes() {
@@ -822,9 +832,8 @@
             privadoNome.textContent = outroNome || 'Usuário';
             privadoStatus.textContent = 'online';
 
-            modalPrivado.classList.add('aberto');
-            modalPrivado.setAttribute('aria-hidden', 'false');
-
+            // === NOVO: entra em "modo privado" na mesma janela ===
+            cardChat.classList.add('modo-privado');
             areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Carregando conversa…</div>';
 
             modoTemporario = false;
@@ -868,16 +877,17 @@
             if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
             cancelarTemporariasPendentes();
             conversaAtual = null;
-            modalPrivado.classList.remove('aberto');
-            modalPrivado.setAttribute('aria-hidden', 'true');
+
+            // === NOVO: sai do modo privado ===
+            cardChat.classList.remove('modo-privado');
             areaMensagensPrivadas.innerHTML = '';
             entradaMensagemPrivada.value = '';
+
+            // Restaura foco no chat público
+            if (entradaMensagem) entradaMensagem.focus();
         }
 
         btnVoltarPrivado.addEventListener('click', fecharConversaPrivada);
-        modalPrivado.addEventListener('click', (e) => {
-            if (e.target === modalPrivado) fecharConversaPrivada();
-        });
 
         function atualizarBotaoTemporaria() {
             if (modoTemporario) {
@@ -904,8 +914,6 @@
             });
         }
 
-        // Listener da conversa ABERTA. NÃO agenda exclusão aqui.
-        // Só renderiza e atualiza contagem de não lidas.
         function iniciarListenerMensagensPrivadas(convId, outroUid) {
             if (unsubscribeMensagensPrivadas) unsubscribeMensagensPrivadas();
 
@@ -925,7 +933,6 @@
 
                 marcarConversaLida(convId);
 
-                // Atualiza contagem de não lidas para este outroUid
                 const ultimaLeitura = mapaNaoLidas[convId] || 0;
                 let naoLidas = 0;
                 snapshot.forEach((d) => {
@@ -939,7 +946,7 @@
                     atualizarBadgesNaoLidas();
                 }
 
-                renderizarMensagensPrivadas(snapshot.docs);
+                renderizarMensagensPrivadas(snapshot.docs, convId);
             }, (err) => {
                 console.error('Erro listener mensagens privadas:', err);
                 if (conversaAtual && conversaAtual.convId === convId) {
@@ -953,96 +960,112 @@
             });
         }
 
-        // Renderiza E agenda a exclusão das temporárias do outro que apareceram na tela.
-        // Isso garante que só apaga depois de efetivamente renderizadas (lidas).
-        function renderizarMensagensPrivadas(docs) {
+        // Renderiza as mensagens privadas. Temporárias do OUTRO ficam BLOQUEADAS
+        // até o destinatário clicar. Ao clicar, o texto aparece por ~3s e a
+        // mensagem é apagada no Firestore.
+        function renderizarMensagensPrivadas(docs, convId) {
             if (!docs.length) {
                 areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
                 return;
             }
 
             const frag = document.createDocumentFragment();
-            const convIdNoMomento = conversaAtual?.convId;
+            const convIdNoMomento = convId || (conversaAtual?.convId);
 
             docs.forEach((docSnap) => {
                 const m = docSnap.data();
                 const ehMinha = m.uid === usuarioAtual.uid;
                 const div = document.createElement('div');
                 div.className = ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item';
+                div.dataset.msgId = docSnap.id;
 
                 const hora = m.criadoEm?.toDate
                     ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
                     : '';
 
                 const textoSeguro = escapeHTML(m.texto || '');
-                const badgeTemp = m.temporaria
-                    ? `<span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>`
-                    : '';
 
                 if (ehMinha) {
+                    // Minhas mensagens (temporárias ou não) aparecem normalmente
+                    const badgeTemp = m.temporaria
+                        ? `<span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>`
+                        : '';
                     div.innerHTML = `
                         <div class="mensagem mensagem-enviada px-3 py-2">
                             <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
                             <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
                         </div>`;
-                } else {
-                    const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
-                    div.innerHTML = `
-                        <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
-                        <div class="mensagem mensagem-recebida px-3 py-2">
-                            <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
-                            <p class="mt-1">${textoSeguro}</p>
-                            <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                        </div>`;
+                    frag.appendChild(div);
+                    return;
                 }
-                frag.appendChild(div);
 
-                // ===== SÓ AGORA, APÓS RENDERIZAR, AGENDAMOS A EXCLUSÃO =====
-                if (!ehMinha && m.temporaria === true && convIdNoMomento) {
-                    // Se já está agendada, não reagenda
-                    if (!temporariasPendentes.has(docSnap.id)) {
-                        const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
-                        const timeout = setTimeout(async () => {
-                            // Revalida: modal ainda aberto na mesma conversa?
-                            if (!conversaAtual || conversaAtual.convId !== convIdNoMomento) {
-                                temporariasPendentes.delete(docSnap.id);
-                                return;
-                            }
-                            // Revalida: o elemento ainda está no DOM?
-                            const aindaNoDom = areaMensagensPrivadas.querySelector(`[data-msg-id="${docSnap.id}"]`);
-                            if (!aindaNoDom) {
-                                temporariasPendentes.delete(docSnap.id);
-                                return;
-                            }
+                // Mensagem do OUTRO
+                if (m.temporaria === true) {
+                    // Estado inicial: bloqueada, precisa clicar para ver
+                    const wrap = document.createElement('div');
+                    wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
+                    wrap.innerHTML = `
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>
+                        </div>
+                        <div class="conteudo-temp mt-1">
+                            <i class="fa fa-lock"></i> Toque para ver
+                        </div>
+                        <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
+
+                    // Clique: revela o texto por ~3s, apaga no Firestore e remove da tela
+                    wrap.addEventListener('click', () => {
+                        if (wrap.dataset.revelada === '1') return;
+                        wrap.dataset.revelada = '1';
+
+                        // Revela o texto
+                        wrap.innerHTML = `
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>
+                            </div>
+                            <p class="mt-1">${textoSeguro}</p>
+                            <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
+
+                        // Após 3s, apaga no Firestore e some
+                        const t = setTimeout(async () => {
                             try {
+                                const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
                                 await deleteDoc(refMsg);
                             } catch (_) {}
-                            temporariasPendentes.delete(docSnap.id);
-                        }, 3500);
-                        temporariasPendentes.set(docSnap.id, { timeout, ref: refMsg });
-                    }
+                            // Remove o elemento mesmo se o listener demorar
+                            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                        }, 3000);
+                        temporariasPendentes.set(docSnap.id, { timeout: t });
+                    });
+
+                    div.appendChild(wrap);
+                    frag.appendChild(div);
+                    return;
                 }
+
+                // Mensagem normal do outro
+                const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
+                div.innerHTML = `
+                    <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
+                    <div class="mensagem mensagem-recebida px-3 py-2">
+                        <p>${textoSeguro}</p>
+                        <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
+                    </div>`;
+                frag.appendChild(div);
             });
 
             areaMensagensPrivadas.replaceChildren(frag);
             areaMensagensPrivadas.scrollTop = areaMensagensPrivadas.scrollHeight;
-
-            // Anexa data-msg-id aos containers para permitir a revalidação no timeout
-            // (precisa ser feito APÓS replaceChildren)
-            const filhos = areaMensagensPrivadas.querySelectorAll('.msg-item');
-            docs.forEach((docSnap, idx) => {
-                if (filhos[idx]) filhos[idx].setAttribute('data-msg-id', docSnap.id);
-            });
         }
 
-        formMensagemPrivada.addEventListener('submit', async (e) => {
+        formMensagemPrivadaForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!usuarioAtual || !conversaAtual) return;
             const texto = entradaMensagemPrivada.value.trim();
             if (!texto) return;
 
-            const btnEnviar = formMensagemPrivada.querySelector('button[type="submit"]');
+            const btnEnviar = formMensagemPrivadaForm.querySelector('button[type="submit"]');
             entradaMensagemPrivada.disabled = true;
             btnEnviar.disabled = true;
 
@@ -1145,7 +1168,7 @@
             }
         }
 
-        // ===== MONITOR DE NÃO LIDAS (documento por documento) =====
+        // ===== MONITOR DE NÃO LIDAS =====
         const unsubsNaoLidas = new Map();
 
         function registrarMonitorConversa(outroUid) {
@@ -1166,7 +1189,6 @@
                     limit(200)
                 );
                 const unsubMsgs = onSnapshot(qm, (snapMsg) => {
-                    // Se esta conversa está aberta, não conta como não lida
                     const estaAberta = conversaAtual && conversaAtual.convId === convId;
                     if (estaAberta) {
                         contagemNaoLidasPorUid.set(outroUid, 0);
@@ -1382,8 +1404,7 @@
                 cancelarTemporariasPendentes();
                 pararMonitorNaoLidas();
                 conversaAtual = null;
-                modalPrivado.classList.remove('aberto');
-                modalPrivado.setAttribute('aria-hidden', 'true');
+                cardChat.classList.remove('modo-privado');
                 pararDigitando();
                 fecharDrawerOnline();
                 telaChat.classList.add('hidden');
@@ -1483,7 +1504,7 @@
             }
         }
 
-        // ====== RENDERIZAÇÃO ======
+        // ====== RENDERIZAÇÃO PÚBLICA ======
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
 
@@ -1742,13 +1763,13 @@
         });
 
         // ====== ENVIO DE MENSAGEM PÚBLICA ======
-        formMensagem.addEventListener('submit', async (e) => {
+        formMensagemPublica.addEventListener('submit', async (e) => {
             e.preventDefault();
             const texto = entradaMensagem.value.trim();
             if (!texto || !usuarioAtual) return;
             if (texto.length > 1000) { alert('Mensagem muito longa (máx. 1000).'); return; }
 
-            const btnEnviar = formMensagem.querySelector('button[type="submit"]');
+            const btnEnviar = formMensagemPublica.querySelector('button[type="submit"]');
             entradaMensagem.disabled = true;
             btnEnviar.disabled = true;
             clearTimeout(timerDigitando);
