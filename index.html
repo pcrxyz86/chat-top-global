@@ -74,7 +74,6 @@
             background: white; color: #333; border-bottom-left-radius: 6px;
             margin-right: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
-        /* ===== NOVO: mensagem temporária ===== */
         .msg-temp-badge {
             display: inline-flex; align-items: center; gap: 3px;
             font-size: 10px; padding: 1px 6px; border-radius: 999px;
@@ -229,11 +228,9 @@
         }
         #drawerOnline.aberto .painel { transform: translateX(0); }
 
-        /* ===== NOVO: botão de conversa privada nos usuários online ===== */
         .user-online-item { cursor: pointer; }
         .user-online-item:active { background: #eef2ff; }
 
-        /* ===== NOVO: modal de conversa privada ===== */
         #modalPrivado {
             position: fixed; inset: 0; z-index: 9997;
             background: rgba(0,0,0,0.55);
@@ -438,10 +435,9 @@
         </div>
     </div>
 
-    <!-- ================= NOVO: MODAL DE CHAT PRIVADO ================= -->
+    <!-- ================= MODAL DE CHAT PRIVADO ================= -->
     <div id="modalPrivado" aria-hidden="true">
         <div class="conteudo">
-            <!-- Cabeçalho -->
             <div class="bg-gradient-primario text-white p-3 flex items-center justify-between">
                 <div class="flex items-center gap-2 min-w-0">
                     <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
@@ -458,10 +454,8 @@
                 </button>
             </div>
 
-            <!-- Mensagens privadas -->
             <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40"></div>
 
-            <!-- Formulário privado -->
             <div class="p-2 border-t border-gray-200 bg-white">
                 <form id="formMensagemPrivada" class="flex items-center gap-2">
                     <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
@@ -496,7 +490,7 @@
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
             onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc,
-            startAfter, deleteDoc, getDocs, where
+            startAfter, deleteDoc, getDocs
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -729,7 +723,7 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ================= NOVO: ESTADO DO CHAT PRIVADO =================
+        // ====== CHAT PRIVADO ======
         const modalPrivado = document.getElementById('modalPrivado');
         const privadoAvatar = document.getElementById('privadoAvatar');
         const privadoNome = document.getElementById('privadoNome');
@@ -742,7 +736,7 @@
         const btnLimparConversa = document.getElementById('limparConversa');
         const btnVoltarPrivado = document.getElementById('voltarPrivado');
 
-        let conversaAtual = null; // { outroUid, outroNome, outroCor, convId }
+        let conversaAtual = null;
         let unsubscribeConversa = null;
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
@@ -758,7 +752,6 @@
                 return;
             }
 
-            // Fecha drawer mobile se estiver aberto
             fecharDrawerOnline();
 
             const convId = montarConvId(usuarioAtual.uid, outroUid);
@@ -787,13 +780,14 @@
                 const refConv = doc(db, 'conversas', convId);
                 const snapConv = await getDoc(refConv);
                 if (!snapConv.exists()) {
+                    // IMPORTANTE: não envie criadoEm/serverTimestamp aqui
                     await setDoc(refConv, {
-                        participantes: [usuarioAtual.uid, outroUid],
-                        criadoEm: serverTimestamp()
+                        participantes: [usuarioAtual.uid, outroUid]
                     });
                 }
             } catch (err) {
                 console.warn('Não foi possível criar conversa:', err);
+                alert('Não foi possível abrir a conversa: ' + (err.code || err.message));
             }
 
             iniciarListenerConversa(convId);
@@ -836,9 +830,6 @@
             if (unsubscribeConversa) unsubscribeConversa();
             unsubscribeConversa = onSnapshot(doc(db, 'conversas', convId), (snap) => {
                 if (!snap.exists()) return;
-                const dados = snap.data();
-                // Atualiza status simples: se o outro está online (não temos presença por conversa,
-                // então mostramos sempre "online" enquanto o modal está aberto).
                 if (privadoStatus) privadoStatus.textContent = 'conversa privada';
             });
         }
@@ -853,7 +844,6 @@
             );
 
             unsubscribeMensagensPrivadas = onSnapshot(q, async (snapshot) => {
-                // ====== NOVO: apaga automaticamente as temporárias recebidas ao abrir ======
                 const paraApagar = [];
                 snapshot.forEach((d) => {
                     const m = d.data();
@@ -862,7 +852,6 @@
                     }
                 });
                 if (paraApagar.length > 0) {
-                    // pequeno delay para dar chance de renderizar (o usuário "vê" e some)
                     setTimeout(async () => {
                         for (const ref of paraApagar) {
                             try { await deleteDoc(ref); } catch (_) {}
@@ -923,7 +912,6 @@
             areaMensagensPrivadas.scrollTop = areaMensagensPrivadas.scrollHeight;
         }
 
-        // Envio de mensagem privada
         formMensagemPrivada.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!usuarioAtual || !conversaAtual) return;
@@ -954,7 +942,6 @@
                     }
                 );
 
-                // Atualiza cabeçalho da conversa
                 await updateDoc(doc(db, 'conversas', conversaAtual.convId), {
                     ultimaMensagem: texto.slice(0, 80),
                     ultimaEm: serverTimestamp()
@@ -962,14 +949,13 @@
 
                 entradaMensagemPrivada.value = '';
 
-                // Se era temporária, desativa modo (uma por vez, como o "ver uma vez" do WhatsApp)
                 if (modoTemporario) {
                     modoTemporario = false;
                     atualizarBotaoTemporaria();
                 }
             } catch (err) {
                 console.error(err);
-                alert('Erro ao enviar mensagem privada: ' + err.message);
+                alert('Erro ao enviar mensagem privada: ' + (err.code || err.message));
             } finally {
                 entradaMensagemPrivada.disabled = false;
                 btnEnviar.disabled = false;
@@ -977,7 +963,6 @@
             }
         });
 
-        // Limpar conversa
         btnLimparConversa.addEventListener('click', async () => {
             if (!conversaAtual) return;
             const opcao = confirm(
@@ -997,11 +982,11 @@
                 alert(`Conversa limpa. ${cont} mensagem(ns) apagada(s).`);
             } catch (err) {
                 console.error(err);
-                alert('Erro ao limpar conversa: ' + err.message);
+                alert('Erro ao limpar conversa: ' + (err.code || err.message));
             }
         });
 
-        // ================= FIM NOVO =================
+        // ================= FIM CHAT PRIVADO =================
 
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
@@ -1523,7 +1508,7 @@
             pararDigitando();
         });
 
-        // ====== ENVIO DE MENSAGEM (pública) ======
+        // ====== ENVIO DE MENSAGEM PÚBLICA ======
         formMensagem.addEventListener('submit', async (e) => {
             e.preventDefault();
             const texto = entradaMensagem.value.trim();
