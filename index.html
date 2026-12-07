@@ -231,7 +231,6 @@
         .user-online-item { cursor: pointer; }
         .user-online-item:active { background: #eef2ff; }
 
-        /* ===== NOVO: badge de mensagens não lidas ===== */
         .badge-nao-lidas {
             background: #ef4444;
             color: white;
@@ -507,7 +506,7 @@
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
             onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc,
-            startAfter, deleteDoc, getDocs, where
+            startAfter, deleteDoc, getDocs
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -758,10 +757,10 @@
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
 
-        // ===== NOVO: controla IDs de temporárias já agendadas para apagar =====
+        // Controla IDs de temporárias já agendadas para apagar
         const temporariasAgendadas = new Set();
 
-        // ===== NOVO: contador de não lidas =====
+        // ===== CONTADOR DE NÃO LIDAS =====
         // Estrutura no localStorage: { [convId]: timestampMillisUltimaLeitura }
         const CHAVE_NAO_LIDAS = 'chatTopMundial_naoLidas';
         function carregarMapaNaoLidas() {
@@ -777,8 +776,13 @@
         function marcarConversaLida(convId) {
             mapaNaoLidas[convId] = Date.now();
             salvarMapaNaoLidas(mapaNaoLidas);
-            // Atualiza badges imediatamente
-            atualizarBadgesNaoLidas();
+            // Zera a contagem dessa conversa imediatamente
+            const uids = convId.split('_');
+            const outroUid = uids[0] === usuarioAtual?.uid ? uids[1] : uids[0];
+            if (outroUid) {
+                contagemNaoLidasPorUid.set(outroUid, 0);
+                atualizarBadgesNaoLidas();
+            }
         }
 
         // Cache global: para cada outroUid, quantas não lidas
@@ -892,6 +896,8 @@
             });
         }
 
+        // Listener da conversa aberta — SÓ agenda auto-exclusão de temporárias
+        // quando o modal está aberto NESTA conversa específica.
         function iniciarListenerMensagensPrivadas(convId, outroUid) {
             if (unsubscribeMensagensPrivadas) unsubscribeMensagensPrivadas();
 
@@ -904,10 +910,11 @@
             unsubscribeMensagensPrivadas = onSnapshot(q, async (snapshot) => {
                 if (privadoStatus) privadoStatus.textContent = 'conversa privada';
 
-                // ===== NOVO: auto-apagar temporárias SÓ quando o modal está aberto e após 3s =====
-                // O destinatário é quem apaga; o remetente não apaga as próprias.
-                // Se o modal fechar antes dos 3s, NÃO apaga (a mensagem continua no Firestore).
-                if (conversaAtual && conversaAtual.convId === convId) {
+                const modalAbertoNestaConversa =
+                    conversaAtual && conversaAtual.convId === convId;
+
+                // Auto-apagar temporárias do OUTRO somente se o modal está aberto nesta conversa
+                if (modalAbertoNestaConversa) {
                     const paraAgendar = [];
                     snapshot.forEach((d) => {
                         const m = d.data();
@@ -927,15 +934,12 @@
                             }
                         }, 3000);
                     }
-                }
-
-                // Marca como lida ao renderizar com modal aberto
-                if (conversaAtual && conversaAtual.convId === convId) {
+                    // Marca como lida ao renderizar com modal aberto
                     marcarConversaLida(convId);
                 }
 
-                // ===== NOVO: contagem de não lidas (para badges) =====
-                // Considera mensagens que NÃO são minhas e cujo criadoEm > ultimaLeitura
+                // Atualiza a contagem de não lidas para este outroUid
+                // (mesmo com modal fechado, para badges)
                 const ultimaLeitura = mapaNaoLidas[convId] || 0;
                 let naoLidas = 0;
                 snapshot.forEach((d) => {
@@ -949,15 +953,19 @@
                     atualizarBadgesNaoLidas();
                 }
 
-                renderizarMensagensPrivadas(snapshot.docs);
+                if (modalAbertoNestaConversa) {
+                    renderizarMensagensPrivadas(snapshot.docs);
+                }
             }, (err) => {
                 console.error('Erro listener mensagens privadas:', err);
-                if (privadoStatus) privadoStatus.textContent = 'erro de permissão';
-                areaMensagensPrivadas.innerHTML =
-                    `<div class="text-center text-sm text-red-500 py-6">
-                        Erro ao carregar: <b>${escapeHTML(err.code || err.message)}</b><br>
-                        <span class="text-xs text-gray-500">Verifique as regras do Firestore.</span>
-                    </div>`;
+                if (conversaAtual && conversaAtual.convId === convId) {
+                    if (privadoStatus) privadoStatus.textContent = 'erro de permissão';
+                    areaMensagensPrivadas.innerHTML =
+                        `<div class="text-center text-sm text-red-500 py-6">
+                            Erro ao carregar: <b>${escapeHTML(err.code || err.message)}</b><br>
+                            <span class="text-xs text-gray-500">Verifique as regras do Firestore.</span>
+                        </div>`;
+                }
             });
         }
 
@@ -1081,9 +1089,7 @@
             }
         });
 
-        // ===== NOVO: atualiza badges de não lidas nos itens da lista de online =====
         function atualizarBadgesNaoLidas() {
-            // Desktop
             document.querySelectorAll('#listaOnline .user-online-item').forEach((li) => {
                 const uid = li.dataset.uid;
                 const badge = li.querySelector('.badge-nao-lidas');
@@ -1097,7 +1103,6 @@
                     }
                 }
             });
-            // Mobile
             document.querySelectorAll('#listaOnlineMobile .user-online-item').forEach((li) => {
                 const uid = li.dataset.uid;
                 const badge = li.querySelector('.badge-nao-lidas');
@@ -1111,71 +1116,75 @@
                     }
                 }
             });
-            // Badge total no botão "Online" (mobile)
             let total = 0;
             contagemNaoLidasPorUid.forEach((v) => { total += v; });
             if (badgeOnlineMobile) {
-                // Mantém o número de online; se houver não lidas, prefixa
                 const online = document.getElementById('contadorOnline')?.textContent || '0';
                 badgeOnlineMobile.textContent = total > 0 ? `${online} · ${total}` : online;
             }
         }
 
-        // ===== NOVO: listener que monitora mensagens privadas para contar não lidas =====
-        // Como não dá para escutar todas as subcoleções de uma vez sem listar conversas,
-        // escutamos o cabeçalho das conversas em que participamos e, para cada uma que muda,
-        // disparamos uma leitura pontual das mensagens recentes.
-        let unsubscribeConversasCabecalho = null;
-        const unsubMensagensPorConvs = new Map(); // convId -> unsubscribe
+        // ===== MONITOR DE NÃO LIDAS (sem query de coleção) =====
+        // Como as regras impedem "list" em /conversas, escutamos DOCUMENTO por DOCUMENTO,
+        // usando os UIDs de quem está online. Para cada UID (≠ meu), montamos o convId
+        // e escutamos o cabeçalho + a subcoleção de mensagens daquela conversa.
+        // Isso não abre a conversa visualmente; só conta não lidas para badges.
+        const unsubsNaoLidas = new Map(); // outroUid -> { conv, msgs }
 
-        function iniciarMonitorNaoLidas() {
-            if (unsubscribeConversasCabecalho) unsubscribeConversasCabecalho();
+        function registrarMonitorConversa(outroUid) {
+            if (!usuarioAtual) return;
+            if (outroUid === usuarioAtual.uid) return;
+            if (unsubsNaoLidas.has(outroUid)) return;
 
-            const q = query(
-                collection(db, 'conversas'),
-                where('participantes', 'array-contains', usuarioAtual.uid)
-            );
+            const convId = montarConvId(usuarioAtual.uid, outroUid);
+            const refConv = doc(db, 'conversas', convId);
 
-            unsubscribeConversasCabecalho = onSnapshot(q, (snapshot) => {
-                snapshot.forEach((docSnap) => {
-                    const convId = docSnap.id;
-                    if (!unsubMensagensPorConvs.has(convId)) {
-                        // Inicia listener da subcoleção para essa conversa
-                        const qm = query(
-                            collection(db, 'conversas', convId, 'mensagens'),
-                            orderBy('criadoEm', 'asc'),
-                            limit(200)
-                        );
-                        const unsub = onSnapshot(qm, (snapMsg) => {
-                            const uids = convId.split('_');
-                            const outroUid = uids[0] === usuarioAtual.uid ? uids[1] : uids[0];
-                            if (!outroUid) return;
+            // 1) Cabeçalho da conversa — só para saber se existe
+            const unsubConv = onSnapshot(refConv, (snapConv) => {
+                if (!snapConv.exists()) return;
+                // 2) Subcoleção — se ainda não escutamos, escuta agora
+                if (unsubsNaoLidas.get(outroUid)?.msgs) return;
 
-                            const ultimaLeitura = mapaNaoLidas[convId] || 0;
-                            let naoLidas = 0;
-                            snapMsg.forEach((d) => {
-                                const m = d.data();
-                                if (m.uid === usuarioAtual.uid) return;
-                                const ts = m.criadoEm?.toMillis?.() || 0;
-                                if (ts > ultimaLeitura) naoLidas++;
-                            });
-                            contagemNaoLidasPorUid.set(outroUid, naoLidas);
-                            atualizarBadgesNaoLidas();
-                        }, (err) => {
-                            console.warn('Erro monitor não lidas', convId, err?.code);
-                        });
-                        unsubMensagensPorConvs.set(convId, unsub);
-                    }
+                const qm = query(
+                    collection(db, 'conversas', convId, 'mensagens'),
+                    orderBy('criadoEm', 'asc'),
+                    limit(200)
+                );
+                const unsubMsgs = onSnapshot(qm, (snapMsg) => {
+                    const ultimaLeitura = mapaNaoLidas[convId] || 0;
+                    let naoLidas = 0;
+                    snapMsg.forEach((d) => {
+                        const m = d.data();
+                        if (m.uid === usuarioAtual.uid) return;
+                        const ts = m.criadoEm?.toMillis?.() || 0;
+                        if (ts > ultimaLeitura) naoLidas++;
+                    });
+                    contagemNaoLidasPorUid.set(outroUid, naoLidas);
+                    atualizarBadgesNaoLidas();
+                }, (err) => {
+                    console.warn('Erro monitor subcoleção não lidas', outroUid, err?.code);
                 });
+
+                const atual = unsubsNaoLidas.get(outroUid) || {};
+                unsubsNaoLidas.set(outroUid, { conv: unsubConv, msgs: unsubMsgs, ...atual });
             }, (err) => {
-                console.warn('Erro monitor conversas (não lidas):', err?.code);
+                // Se a conversa ainda não existe (primeiro contato), o onSnapshot emitirá
+                // snapshot com !exists; permission-denied só se regra bloquear leitura de doc inexistente.
+                // Ignoramos para não poluir.
+                if (err?.code !== 'permission-denied') {
+                    console.warn('Erro monitor cabeçalho não lidas', outroUid, err?.code);
+                }
             });
+
+            unsubsNaoLidas.set(outroUid, { conv: unsubConv, msgs: null });
         }
 
         function pararMonitorNaoLidas() {
-            if (unsubscribeConversasCabecalho) { unsubscribeConversasCabecalho(); unsubscribeConversasCabecalho = null; }
-            unsubMensagensPorConvs.forEach((u) => { try { u(); } catch (_) {} });
-            unsubMensagensPorConvs.clear();
+            unsubsNaoLidas.forEach((obj) => {
+                try { obj.conv?.(); } catch (_) {}
+                try { obj.msgs?.(); } catch (_) {}
+            });
+            unsubsNaoLidas.clear();
             contagemNaoLidasPorUid.clear();
         }
 
@@ -1341,7 +1350,6 @@
                 iniciarListenerMensagens();
                 iniciarListenerUsuarios();
                 iniciarListenerDigitando();
-                iniciarMonitorNaoLidas();
                 document.getElementById('entradaMensagem').focus();
             } else {
                 usuarioAtual = null;
@@ -1600,6 +1608,9 @@
                         abrirConversaPrivada(u.uid, u.nome, u.cor);
                     });
                     fragMobile.appendChild(liMobile);
+
+                    // Registra monitor de não lidas para esta conversa
+                    registrarMonitorConversa(u.uid);
                 });
 
                 if (total === 0) {
@@ -1623,7 +1634,6 @@
                 listaMobile.replaceChildren(fragMobile);
                 contador.textContent = total;
 
-                // Mantém badge mobile atualizado (online + não lidas)
                 let totalNaoLidas = 0;
                 contagemNaoLidasPorUid.forEach((v) => { totalNaoLidas += v; });
                 badgeOnlineMobile.textContent = totalNaoLidas > 0 ? `${total} · ${totalNaoLidas}` : total;
