@@ -116,7 +116,6 @@
         .btn-primario:hover { filter: brightness(1.08); }
         .btn-primario:active { transform: scale(0.97); }
 
-        /* ===== BOTÃO DE TEMA: canto superior ESQUERDO (sem colidir com "sair") ===== */
         #btnTema {
             position: fixed;
             top: 12px;
@@ -134,7 +133,6 @@
         }
         #btnTema:active { transform: scale(0.9); }
 
-        /* Quando o chat está aberto, o botão de tema desce um pouco para não sobrepor nada */
         body.chat-aberto #btnTema {
             top: auto;
             left: auto;
@@ -210,7 +208,6 @@
             transition: opacity 0.2s ease;
         }
 
-        /* ===== Drawer de usuários online (mobile) ===== */
         #drawerOnline {
             position: fixed;
             inset: 0;
@@ -364,7 +361,6 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1">
-                    <!-- Botão "Online" (só mobile) -->
                     <button id="abrirOnline" class="text-white/90 hover:text-white text-xl p-2 md:hidden" title="Usuários online" aria-label="Usuários online">
                         <i class="fa fa-users"></i>
                         <span id="badgeOnlineMobile" class="ml-1 text-xs bg-white/25 px-1.5 py-0.5 rounded-full">0</span>
@@ -393,7 +389,6 @@
                     </div>
                 </div>
 
-                <!-- Painel online (desktop) -->
                 <aside class="painel-online w-56 hidden md:flex flex-col">
                     <div class="p-3 border-b border-gray-100 bg-indigo-50/60">
                         <h3 class="text-sm font-semibold text-indigo-700 flex items-center gap-2">
@@ -633,6 +628,7 @@
         let unsubscribeUsuarios = null;
         let unsubscribeDigitando = null;
         let perfilCache = null;
+        let retryUsuarios = null;
 
         const TAMANHO_PAGINA = 30;
         let primeiraPaginaDocs = [];
@@ -651,7 +647,6 @@
         const areaMensagens = document.getElementById('areaMensagens');
         const indicadorDigitando = document.getElementById('indicadorDigitando');
 
-        // Drawer online
         const drawerOnline = document.getElementById('drawerOnline');
         const abrirOnlineBtn = document.getElementById('abrirOnline');
         const fecharOnlineBtn = document.getElementById('fecharOnline');
@@ -791,11 +786,37 @@
                 document.body.classList.add('chat-aberto');
 
                 try {
-                    const snap = await getDoc(doc(db, 'usuarios', user.uid));
-                    perfilCache = snap.exists() ? snap.data() : null;
+                    const refPerfil = doc(db, 'usuarios', user.uid);
+                    const snap = await getDoc(refPerfil);
+                    if (snap.exists()) {
+                        perfilCache = snap.data();
+                        if (perfilCache.online !== true) {
+                            await updateDoc(refPerfil, {
+                                online: true,
+                                ultimoAcesso: serverTimestamp()
+                            });
+                            perfilCache.online = true;
+                        }
+                    } else {
+                        const nomeFallback = (user.email || 'Usuário').split('@')[0].slice(0, 30);
+                        perfilCache = {
+                            uid: user.uid,
+                            nome: nomeFallback,
+                            genero: 'neutro',
+                            cor: corAleatoria(nomeFallback),
+                            online: true
+                        };
+                        await setDoc(refPerfil, {
+                            ...perfilCache,
+                            criadoEm: serverTimestamp(),
+                            ultimoAcesso: serverTimestamp()
+                        });
+                    }
                     const nome = perfilCache?.nome || user.email;
                     document.getElementById('boasVindas').textContent = `Olá, ${nome}! 🌎`;
-                } catch (_) {}
+                } catch (err) {
+                    console.warn('Falha ao garantir perfil online:', err);
+                }
 
                 todasMensagens = [];
                 primeiraPaginaDocs = [];
@@ -809,6 +830,7 @@
             } else {
                 usuarioAtual = null;
                 perfilCache = null;
+                if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
                 if (unsubscribeMensagens) { unsubscribeMensagens(); unsubscribeMensagens = null; }
                 if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
                 if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
@@ -986,8 +1008,39 @@
                 const fragMobile = document.createDocumentFragment();
 
                 let total = 0;
+                const vistos = new Set();
+
+                if (usuarioAtual && perfilCache) {
+                    vistos.add(usuarioAtual.uid);
+                    total++;
+                    const nomeSeguro = escapeHTML(perfilCache.nome || 'Você');
+                    const inicial = escapeHTML((perfilCache.nome || 'V').charAt(0).toUpperCase());
+                    const cor = perfilCache.cor || '#6366f1';
+
+                    const liD = document.createElement('li');
+                    liD.className = 'flex items-center gap-2 p-2 rounded-lg bg-indigo-50';
+                    liD.innerHTML = `
+                        <div class="avatar-online" style="background:${cor}">${inicial}</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-gray-700 truncate">${nomeSeguro} <span class="text-xs text-indigo-500">(você)</span></p>
+                            <p class="text-xs text-green-600">online</p>
+                        </div>`;
+                    fragDesktop.appendChild(liD);
+
+                    const liM = document.createElement('li');
+                    liM.className = 'flex items-center gap-3 p-3 rounded-lg bg-indigo-50';
+                    liM.innerHTML = `
+                        <div class="avatar-online" style="background:${cor}">${inicial}</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-gray-700 truncate">${nomeSeguro} <span class="text-xs text-indigo-500">(você)</span></p>
+                            <p class="text-xs text-green-600">online</p>
+                        </div>`;
+                    fragMobile.appendChild(liM);
+                }
+
                 snapshot.forEach((docSnap) => {
                     const u = docSnap.data();
+                    if (u.uid && vistos.has(u.uid)) return;
                     if (!u.online) return;
                     total++;
                     const nomeSeguro = escapeHTML(u.nome || 'Anônimo');
@@ -1017,20 +1070,32 @@
                 if (total === 0) {
                     const liD = document.createElement('li');
                     liD.className = 'text-xs text-gray-400 text-center p-3';
-                    liD.textContent = 'Ninguém online agora';
+                    liD.textContent = 'Carregando…';
                     fragDesktop.appendChild(liD);
 
                     const liM = document.createElement('li');
                     liM.className = 'text-sm text-gray-400 text-center p-6';
-                    liM.textContent = 'Ninguém online agora';
+                    liM.textContent = 'Carregando…';
                     fragMobile.appendChild(liM);
+
+                    if (retryUsuarios) clearTimeout(retryUsuarios);
+                    retryUsuarios = setTimeout(() => {
+                        if (usuarioAtual) iniciarListenerUsuarios();
+                    }, 2000);
                 }
 
                 listaDesktop.replaceChildren(fragDesktop);
                 listaMobile.replaceChildren(fragMobile);
                 contador.textContent = total;
                 badgeOnlineMobile.textContent = total;
-            }, (err) => console.error('Erro listener usuários:', err));
+            }, (err) => {
+                console.error('Erro listener usuários:', err);
+                const listaDesktop = document.getElementById('listaOnline');
+                const listaMobile = document.getElementById('listaOnlineMobile');
+                const msg = 'Erro ao carregar online: ' + (err.code || err.message);
+                listaDesktop.innerHTML = `<li class="text-xs text-red-400 text-center p-3">${escapeHTML(msg)}</li>`;
+                listaMobile.innerHTML = `<li class="text-sm text-red-400 text-center p-6">${escapeHTML(msg)}</li>`;
+            });
         }
 
         // ====== INDICADOR "DIGITANDO" ======
@@ -1153,6 +1218,7 @@
         // ====== SAIR ======
         document.getElementById('sairChat').addEventListener('click', async () => {
             try {
+                if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
                 pararDigitando();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
