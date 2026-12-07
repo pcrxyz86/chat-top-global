@@ -74,6 +74,15 @@
             background: white; color: #333; border-bottom-left-radius: 6px;
             margin-right: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         }
+        /* ===== NOVO: mensagem temporária ===== */
+        .msg-temp-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 10px; padding: 1px 6px; border-radius: 999px;
+            background: rgba(0,0,0,0.15); color: white;
+        }
+        .mensagem-recebida .msg-temp-badge {
+            background: #fee2e2; color: #991b1b;
+        }
 
         .estrela {
             position: absolute; width: 3px; height: 3px;
@@ -118,8 +127,7 @@
 
         #btnTema {
             position: fixed;
-            top: 12px;
-            left: 12px;
+            top: 12px; left: 12px;
             z-index: 9999;
             width: 44px; height: 44px;
             border-radius: 50%;
@@ -133,22 +141,14 @@
         }
         #btnTema:active { transform: scale(0.9); }
 
-        /* Desktop: chat aberto -> canto inferior direito (como antes) */
         body.chat-aberto #btnTema {
-            top: auto;
-            left: auto;
-            bottom: 12px;
-            right: 12px;
+            top: auto; left: auto;
+            bottom: 12px; right: 12px;
         }
-
-        /* Mobile: chat aberto -> canto superior direito, ABAIXO do header,
-           para não sobrepor o botão "sair" nem o botão "enviar" */
         @media (max-width: 767px) {
             body.chat-aberto #btnTema {
-                top: 70px;
-                bottom: auto;
-                right: 12px;
-                left: auto;
+                top: 70px; bottom: auto;
+                right: 12px; left: auto;
             }
         }
 
@@ -206,47 +206,54 @@
         #btnCarregarMais:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .dot {
-            display: inline-block;
-            width: 6px; height: 6px;
-            margin: 0 1px;
-            background: #9ca3af;
-            border-radius: 50%;
+            display: inline-block; width: 6px; height: 6px;
+            margin: 0 1px; background: #9ca3af; border-radius: 50%;
             animation: pisca 1.2s infinite;
         }
         .dot:nth-child(2) { animation-delay: 0.2s; }
         .dot:nth-child(3) { animation-delay: 0.4s; }
-        #indicadorDigitando {
-            min-height: 20px;
-            transition: opacity 0.2s ease;
-        }
+        #indicadorDigitando { min-height: 20px; transition: opacity 0.2s ease; }
 
         #drawerOnline {
-            position: fixed;
-            inset: 0;
-            z-index: 9998;
-            background: rgba(0,0,0,0.45);
-            opacity: 0;
-            pointer-events: none;
+            position: fixed; inset: 0; z-index: 9998;
+            background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none;
             transition: opacity 0.2s ease;
         }
-        #drawerOnline.aberto {
-            opacity: 1;
-            pointer-events: auto;
-        }
+        #drawerOnline.aberto { opacity: 1; pointer-events: auto; }
         #drawerOnline .painel {
-            position: absolute;
-            top: 0; right: 0; bottom: 0;
-            width: 80%;
-            max-width: 320px;
-            background: #ffffff;
+            position: absolute; top: 0; right: 0; bottom: 0;
+            width: 80%; max-width: 320px; background: #ffffff;
             box-shadow: -4px 0 20px rgba(0,0,0,0.15);
-            transform: translateX(100%);
-            transition: transform 0.25s ease;
-            display: flex;
-            flex-direction: column;
+            transform: translateX(100%); transition: transform 0.25s ease;
+            display: flex; flex-direction: column;
         }
-        #drawerOnline.aberto .painel {
-            transform: translateX(0);
+        #drawerOnline.aberto .painel { transform: translateX(0); }
+
+        /* ===== NOVO: botão de conversa privada nos usuários online ===== */
+        .user-online-item { cursor: pointer; }
+        .user-online-item:active { background: #eef2ff; }
+
+        /* ===== NOVO: modal de conversa privada ===== */
+        #modalPrivado {
+            position: fixed; inset: 0; z-index: 9997;
+            background: rgba(0,0,0,0.55);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.2s ease;
+            display: flex; align-items: stretch; justify-content: center;
+        }
+        #modalPrivado.aberto { opacity: 1; pointer-events: auto; }
+        #modalPrivado .conteudo {
+            background: #ffffff;
+            width: 100%; max-width: 640px;
+            margin: 12px;
+            border-radius: 22px;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+        }
+        @media (min-width: 768px) {
+            #modalPrivado { align-items: center; }
+            #modalPrivado .conteudo { height: 80vh; max-height: 720px; }
         }
     </style>
 </head>
@@ -431,6 +438,50 @@
         </div>
     </div>
 
+    <!-- ================= NOVO: MODAL DE CHAT PRIVADO ================= -->
+    <div id="modalPrivado" aria-hidden="true">
+        <div class="conteudo">
+            <!-- Cabeçalho -->
+            <div class="bg-gradient-primario text-white p-3 flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
+                        <i class="fa fa-arrow-left"></i>
+                    </button>
+                    <div class="avatar-online" id="privadoAvatar" style="background:#8b5cf6">?</div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm truncate" id="privadoNome">Usuário</h3>
+                        <p class="text-xs text-white/80 truncate" id="privadoStatus">online</p>
+                    </div>
+                </div>
+                <button id="limparConversa" class="text-white/90 hover:text-white text-sm px-2 py-1 rounded-full bg-white/15" title="Limpar conversa">
+                    <i class="fa fa-trash-o"></i>
+                </button>
+            </div>
+
+            <!-- Mensagens privadas -->
+            <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40"></div>
+
+            <!-- Formulário privado -->
+            <div class="p-2 border-t border-gray-200 bg-white">
+                <form id="formMensagemPrivada" class="flex items-center gap-2">
+                    <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
+                        class="w-10 h-10 flex items-center justify-center rounded-full border-2 border-gray-300 text-gray-500 hover:text-indigo-500 hover:border-indigo-400 transition flex-shrink-0">
+                        <i class="fa fa-clock-o"></i>
+                    </button>
+                    <input type="text" id="entradaMensagemPrivada" placeholder="Mensagem privada..." maxlength="1000" autocomplete="off"
+                        class="flex-1 min-w-0 px-4 py-2.5 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
+                    <button type="submit" aria-label="Enviar"
+                        class="btn-primario w-10 h-10 flex items-center justify-center text-white rounded-full flex-shrink-0">
+                        <i class="fa fa-paper-plane"></i>
+                    </button>
+                </form>
+                <p id="avisoTemporaria" class="text-[11px] text-center text-red-500 mt-1 hidden">
+                    <i class="fa fa-clock-o"></i> Modo temporário ativado — a mensagem será apagada após ser visualizada.
+                </p>
+            </div>
+        </div>
+    </div>
+
     <!-- ======================= SCRIPT ======================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -445,7 +496,7 @@
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
             onSnapshot, serverTimestamp, doc, setDoc, getDoc, updateDoc,
-            startAfter, deleteDoc, getDocs
+            startAfter, deleteDoc, getDocs, where
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -678,6 +729,280 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
+        // ================= NOVO: ESTADO DO CHAT PRIVADO =================
+        const modalPrivado = document.getElementById('modalPrivado');
+        const privadoAvatar = document.getElementById('privadoAvatar');
+        const privadoNome = document.getElementById('privadoNome');
+        const privadoStatus = document.getElementById('privadoStatus');
+        const areaMensagensPrivadas = document.getElementById('areaMensagensPrivadas');
+        const formMensagemPrivada = document.getElementById('formMensagemPrivada');
+        const entradaMensagemPrivada = document.getElementById('entradaMensagemPrivada');
+        const btnTemporaria = document.getElementById('btnTemporaria');
+        const avisoTemporaria = document.getElementById('avisoTemporaria');
+        const btnLimparConversa = document.getElementById('limparConversa');
+        const btnVoltarPrivado = document.getElementById('voltarPrivado');
+
+        let conversaAtual = null; // { outroUid, outroNome, outroCor, convId }
+        let unsubscribeConversa = null;
+        let unsubscribeMensagensPrivadas = null;
+        let modoTemporario = false;
+
+        function montarConvId(a, b) {
+            return a < b ? `${a}_${b}` : `${b}_${a}`;
+        }
+
+        async function abrirConversaPrivada(outroUid, outroNome, outroCor) {
+            if (!usuarioAtual) return;
+            if (outroUid === usuarioAtual.uid) {
+                alert('Você não pode abrir uma conversa consigo mesmo.');
+                return;
+            }
+
+            // Fecha drawer mobile se estiver aberto
+            fecharDrawerOnline();
+
+            const convId = montarConvId(usuarioAtual.uid, outroUid);
+            conversaAtual = {
+                convId,
+                outroUid,
+                outroNome: outroNome || 'Usuário',
+                outroCor: outroCor || '#8b5cf6'
+            };
+
+            privadoAvatar.textContent = (outroNome || '?').charAt(0).toUpperCase();
+            privadoAvatar.style.background = outroCor || '#8b5cf6';
+            privadoNome.textContent = outroNome || 'Usuário';
+            privadoStatus.textContent = 'online';
+
+            modalPrivado.classList.add('aberto');
+            modalPrivado.setAttribute('aria-hidden', 'false');
+
+            areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Carregando conversa…</div>';
+
+            modoTemporario = false;
+            atualizarBotaoTemporaria();
+
+            try {
+                // Garante o documento da conversa (cria se não existir)
+                const refConv = doc(db, 'conversas', convId);
+                const snapConv = await getDoc(refConv);
+                if (!snapConv.exists()) {
+                    await setDoc(refConv, {
+                        participantes: [usuarioAtual.uid, outroUid],
+                        criadoEm: serverTimestamp()
+                    });
+                }
+            } catch (err) {
+                console.warn('Não foi possível criar conversa:', err);
+            }
+
+            iniciarListenerConversa(convId);
+            entradaMensagemPrivada.focus();
+        }
+
+        function fecharConversaPrivada() {
+            if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
+            if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+            conversaAtual = null;
+            modalPrivado.classList.remove('aberto');
+            modalPrivado.setAttribute('aria-hidden', 'true');
+            areaMensagensPrivadas.innerHTML = '';
+            entradaMensagemPrivada.value = '';
+        }
+
+        btnVoltarPrivado.addEventListener('click', fecharConversaPrivada);
+        modalPrivado.addEventListener('click', (e) => {
+            if (e.target === modalPrivado) fecharConversaPrivada();
+        });
+
+        function atualizarBotaoTemporaria() {
+            if (modoTemporario) {
+                btnTemporaria.classList.remove('border-gray-300', 'text-gray-500');
+                btnTemporaria.classList.add('border-red-500', 'text-red-500', 'bg-red-50');
+                avisoTemporaria.classList.remove('hidden');
+            } else {
+                btnTemporaria.classList.add('border-gray-300', 'text-gray-500');
+                btnTemporaria.classList.remove('border-red-500', 'text-red-500', 'bg-red-50');
+                avisoTemporaria.classList.add('hidden');
+            }
+        }
+
+        btnTemporaria.addEventListener('click', () => {
+            modoTemporario = !modoTemporario;
+            atualizarBotaoTemporaria();
+        });
+
+        function iniciarListenerConversa(convId) {
+            if (unsubscribeConversa) unsubscribeConversa();
+            unsubscribeConversa = onSnapshot(doc(db, 'conversas', convId), (snap) => {
+                if (!snap.exists()) return;
+                const dados = snap.data();
+                // Atualiza status simples: se o outro está online (não temos presença por conversa,
+                // então mostramos sempre "online" enquanto o modal está aberto).
+                if (privadoStatus) privadoStatus.textContent = 'conversa privada';
+            });
+        }
+
+        function iniciarListenerMensagensPrivadas(convId) {
+            if (unsubscribeMensagensPrivadas) unsubscribeMensagensPrivadas();
+
+            const q = query(
+                collection(db, 'conversas', convId, 'mensagens'),
+                orderBy('criadoEm', 'asc'),
+                limit(200)
+            );
+
+            unsubscribeMensagensPrivadas = onSnapshot(q, async (snapshot) => {
+                // ====== NOVO: apaga automaticamente as temporárias recebidas ao abrir ======
+                const paraApagar = [];
+                snapshot.forEach((d) => {
+                    const m = d.data();
+                    if (m.temporaria === true && m.uid !== usuarioAtual.uid) {
+                        paraApagar.push(d.ref);
+                    }
+                });
+                if (paraApagar.length > 0) {
+                    // pequeno delay para dar chance de renderizar (o usuário "vê" e some)
+                    setTimeout(async () => {
+                        for (const ref of paraApagar) {
+                            try { await deleteDoc(ref); } catch (_) {}
+                        }
+                    }, 1800);
+                }
+
+                renderizarMensagensPrivadas(snapshot.docs);
+            }, (err) => {
+                console.error('Erro listener mensagens privadas:', err);
+                areaMensagensPrivadas.innerHTML = `<div class="text-center text-sm text-red-500 py-6">Erro: ${escapeHTML(err.code || err.message)}</div>`;
+            });
+        }
+
+        function renderizarMensagensPrivadas(docs) {
+            if (!docs.length) {
+                areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            docs.forEach((docSnap) => {
+                const m = docSnap.data();
+                const ehMinha = m.uid === usuarioAtual.uid;
+                const div = document.createElement('div');
+                div.className = ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item';
+
+                const hora = m.criadoEm?.toDate
+                    ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
+                    : '';
+
+                const textoSeguro = escapeHTML(m.texto || '');
+                const badgeTemp = m.temporaria
+                    ? `<span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>`
+                    : '';
+
+                if (ehMinha) {
+                    div.innerHTML = `
+                        <div class="mensagem mensagem-enviada px-3 py-2">
+                            <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
+                            <p class="mt-1">${textoSeguro}</p>
+                            <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
+                        </div>`;
+                } else {
+                    const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
+                    div.innerHTML = `
+                        <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
+                        <div class="mensagem mensagem-recebida px-3 py-2">
+                            <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
+                            <p class="mt-1">${textoSeguro}</p>
+                            <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
+                        </div>`;
+                }
+                frag.appendChild(div);
+            });
+
+            areaMensagensPrivadas.replaceChildren(frag);
+            areaMensagensPrivadas.scrollTop = areaMensagensPrivadas.scrollHeight;
+        }
+
+        // Envio de mensagem privada
+        formMensagemPrivada.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!usuarioAtual || !conversaAtual) return;
+            const texto = entradaMensagemPrivada.value.trim();
+            if (!texto) return;
+
+            const btnEnviar = formMensagemPrivada.querySelector('button[type="submit"]');
+            entradaMensagemPrivada.disabled = true;
+            btnEnviar.disabled = true;
+
+            try {
+                let perfil = perfilCache;
+                if (!perfil) {
+                    const snap = await getDoc(doc(db, 'usuarios', usuarioAtual.uid));
+                    perfil = snap.exists() ? snap.data() : { nome:'Anônimo', cor:'#6366f1' };
+                    perfilCache = perfil;
+                }
+
+                await addDoc(
+                    collection(db, 'conversas', conversaAtual.convId, 'mensagens'),
+                    {
+                        uid: usuarioAtual.uid,
+                        nome: perfil.nome || 'Anônimo',
+                        cor: perfil.cor || '#6366f1',
+                        texto: texto,
+                        temporaria: modoTemporario === true,
+                        criadoEm: serverTimestamp()
+                    }
+                );
+
+                // Atualiza cabeçalho da conversa
+                await updateDoc(doc(db, 'conversas', conversaAtual.convId), {
+                    ultimaMensagem: texto.slice(0, 80),
+                    ultimaEm: serverTimestamp()
+                }).catch(() => {});
+
+                entradaMensagemPrivada.value = '';
+
+                // Se era temporária, desativa modo (uma por vez, como o "ver uma vez" do WhatsApp)
+                if (modoTemporario) {
+                    modoTemporario = false;
+                    atualizarBotaoTemporaria();
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao enviar mensagem privada: ' + err.message);
+            } finally {
+                entradaMensagemPrivada.disabled = false;
+                btnEnviar.disabled = false;
+                entradaMensagemPrivada.focus();
+            }
+        });
+
+        // Limpar conversa
+        btnLimparConversa.addEventListener('click', async () => {
+            if (!conversaAtual) return;
+            const opcao = confirm(
+                'Deseja apagar TODAS as mensagens desta conversa?\n\n' +
+                'OK = apagar todas as mensagens (para ambos)\n' +
+                'Cancelar = cancelar'
+            );
+            if (!opcao) return;
+
+            try {
+                const snap = await getDocs(collection(db, 'conversas', conversaAtual.convId, 'mensagens'));
+                if (snap.empty) return;
+                let cont = 0;
+                for (const d of snap.docs) {
+                    try { await deleteDoc(d.ref); cont++; } catch (_) {}
+                }
+                alert(`Conversa limpa. ${cont} mensagem(ns) apagada(s).`);
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao limpar conversa: ' + err.message);
+            }
+        });
+
+        // ================= FIM NOVO =================
+
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
         function corAleatoria(nome) {
@@ -846,6 +1171,11 @@
                 if (unsubscribeMensagens) { unsubscribeMensagens(); unsubscribeMensagens = null; }
                 if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
                 if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
+                if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
+                if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+                conversaAtual = null;
+                modalPrivado.classList.remove('aberto');
+                modalPrivado.setAttribute('aria-hidden', 'true');
                 pararDigitando();
                 fecharDrawerOnline();
                 telaChat.classList.add('hidden');
@@ -1059,23 +1389,30 @@
                     const inicial = escapeHTML((u.nome||'?').charAt(0).toUpperCase());
 
                     const liDesktop = document.createElement('li');
-                    liDesktop.className = 'flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
+                    liDesktop.className = 'user-online-item flex items-center gap-2 p-2 rounded-lg hover:bg-indigo-50 transition';
                     liDesktop.innerHTML = `
                         <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${inicial}</div>
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
-                            <p class="text-xs text-green-600">online</p>
+                            <p class="text-xs text-green-600">online · clique para conversar</p>
                         </div>`;
+                    liDesktop.addEventListener('click', () => {
+                        abrirConversaPrivada(u.uid, u.nome, u.cor);
+                    });
                     fragDesktop.appendChild(liDesktop);
 
                     const liMobile = document.createElement('li');
-                    liMobile.className = 'flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-50 transition';
+                    liMobile.className = 'user-online-item flex items-center gap-3 p-3 rounded-lg hover:bg-indigo-50 transition';
                     liMobile.innerHTML = `
                         <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${inicial}</div>
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
-                            <p class="text-xs text-green-600">online</p>
-                        </div>`;
+                            <p class="text-xs text-green-600">online · toque para conversar</p>
+                        </div>
+                        <i class="fa fa-comment-o text-indigo-500"></i>`;
+                    liMobile.addEventListener('click', () => {
+                        abrirConversaPrivada(u.uid, u.nome, u.cor);
+                    });
                     fragMobile.appendChild(liMobile);
                 });
 
@@ -1186,7 +1523,7 @@
             pararDigitando();
         });
 
-        // ====== ENVIO DE MENSAGEM ======
+        // ====== ENVIO DE MENSAGEM (pública) ======
         formMensagem.addEventListener('submit', async (e) => {
             e.preventDefault();
             const texto = entradaMensagem.value.trim();
@@ -1232,6 +1569,7 @@
             try {
                 if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
                 pararDigitando();
+                fecharConversaPrivada();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
                         online: false,
