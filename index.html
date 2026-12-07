@@ -757,11 +757,20 @@
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
 
-        // Controla IDs de temporárias já agendadas para apagar
-        const temporariasAgendadas = new Set();
+        // ===== CONTROLE DE TEMPORÁRIAS =====
+        // Estrutura: idDoc -> { timeout, ref }
+        // Só apaga a temporária quando ela foi REALMENTE renderizada na tela do destinatário
+        // e o modal continua aberto após o tempo de leitura.
+        const temporariasPendentes = new Map();
+
+        function cancelarTemporariasPendentes() {
+            temporariasPendentes.forEach(({ timeout }) => {
+                try { clearTimeout(timeout); } catch (_) {}
+            });
+            temporariasPendentes.clear();
+        }
 
         // ===== CONTADOR DE NÃO LIDAS =====
-        // Estrutura no localStorage: { [convId]: timestampMillisUltimaLeitura }
         const CHAVE_NAO_LIDAS = 'chatTopMundial_naoLidas';
         function carregarMapaNaoLidas() {
             try {
@@ -776,7 +785,6 @@
         function marcarConversaLida(convId) {
             mapaNaoLidas[convId] = Date.now();
             salvarMapaNaoLidas(mapaNaoLidas);
-            // Zera a contagem dessa conversa imediatamente
             const uids = convId.split('_');
             const outroUid = uids[0] === usuarioAtual?.uid ? uids[1] : uids[0];
             if (outroUid) {
@@ -785,7 +793,6 @@
             }
         }
 
-        // Cache global: para cada outroUid, quantas não lidas
         const contagemNaoLidasPorUid = new Map();
 
         function montarConvId(a, b) {
@@ -800,6 +807,7 @@
             }
 
             fecharDrawerOnline();
+            cancelarTemporariasPendentes();
 
             const convId = montarConvId(usuarioAtual.uid, outroUid);
             conversaAtual = {
@@ -822,7 +830,6 @@
             modoTemporario = false;
             atualizarBotaoTemporaria();
 
-            // Marca como lida ao abrir
             marcarConversaLida(convId);
 
             try {
@@ -859,6 +866,7 @@
         function fecharConversaPrivada() {
             if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
             if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+            cancelarTemporariasPendentes();
             conversaAtual = null;
             modalPrivado.classList.remove('aberto');
             modalPrivado.setAttribute('aria-hidden', 'true');
@@ -896,8 +904,8 @@
             });
         }
 
-        // Listener da conversa aberta — SÓ agenda auto-exclusão de temporárias
-        // quando o modal está aberto NESTA conversa específica.
+        // Listener da conversa ABERTA. NÃO agenda exclusão aqui.
+        // Só renderiza e atualiza contagem de não lidas.
         function iniciarListenerMensagensPrivadas(convId, outroUid) {
             if (unsubscribeMensagensPrivadas) unsubscribeMensagensPrivadas();
 
@@ -913,33 +921,11 @@
                 const modalAbertoNestaConversa =
                     conversaAtual && conversaAtual.convId === convId;
 
-                // Auto-apagar temporárias do OUTRO somente se o modal está aberto nesta conversa
-                if (modalAbertoNestaConversa) {
-                    const paraAgendar = [];
-                    snapshot.forEach((d) => {
-                        const m = d.data();
-                        if (m.temporaria === true && m.uid !== usuarioAtual.uid) {
-                            if (!temporariasAgendadas.has(d.id)) {
-                                temporariasAgendadas.add(d.id);
-                                paraAgendar.push(d.ref);
-                            }
-                        }
-                    });
-                    if (paraAgendar.length > 0) {
-                        setTimeout(async () => {
-                            // Só apaga se o modal ainda estiver aberto na mesma conversa
-                            if (!conversaAtual || conversaAtual.convId !== convId) return;
-                            for (const ref of paraAgendar) {
-                                try { await deleteDoc(ref); } catch (_) {}
-                            }
-                        }, 3000);
-                    }
-                    // Marca como lida ao renderizar com modal aberto
-                    marcarConversaLida(convId);
-                }
+                if (!modalAbertoNestaConversa) return;
 
-                // Atualiza a contagem de não lidas para este outroUid
-                // (mesmo com modal fechado, para badges)
+                marcarConversaLida(convId);
+
+                // Atualiza contagem de não lidas para este outroUid
                 const ultimaLeitura = mapaNaoLidas[convId] || 0;
                 let naoLidas = 0;
                 snapshot.forEach((d) => {
@@ -953,9 +939,7 @@
                     atualizarBadgesNaoLidas();
                 }
 
-                if (modalAbertoNestaConversa) {
-                    renderizarMensagensPrivadas(snapshot.docs);
-                }
+                renderizarMensagensPrivadas(snapshot.docs);
             }, (err) => {
                 console.error('Erro listener mensagens privadas:', err);
                 if (conversaAtual && conversaAtual.convId === convId) {
@@ -969,6 +953,8 @@
             });
         }
 
+        // Renderiza E agenda a exclusão das temporárias do outro que apareceram na tela.
+        // Isso garante que só apaga depois de efetivamente renderizadas (lidas).
         function renderizarMensagensPrivadas(docs) {
             if (!docs.length) {
                 areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
@@ -976,6 +962,8 @@
             }
 
             const frag = document.createDocumentFragment();
+            const convIdNoMomento = conversaAtual?.convId;
+
             docs.forEach((docSnap) => {
                 const m = docSnap.data();
                 const ehMinha = m.uid === usuarioAtual.uid;
@@ -1009,10 +997,43 @@
                         </div>`;
                 }
                 frag.appendChild(div);
+
+                // ===== SÓ AGORA, APÓS RENDERIZAR, AGENDAMOS A EXCLUSÃO =====
+                if (!ehMinha && m.temporaria === true && convIdNoMomento) {
+                    // Se já está agendada, não reagenda
+                    if (!temporariasPendentes.has(docSnap.id)) {
+                        const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
+                        const timeout = setTimeout(async () => {
+                            // Revalida: modal ainda aberto na mesma conversa?
+                            if (!conversaAtual || conversaAtual.convId !== convIdNoMomento) {
+                                temporariasPendentes.delete(docSnap.id);
+                                return;
+                            }
+                            // Revalida: o elemento ainda está no DOM?
+                            const aindaNoDom = areaMensagensPrivadas.querySelector(`[data-msg-id="${docSnap.id}"]`);
+                            if (!aindaNoDom) {
+                                temporariasPendentes.delete(docSnap.id);
+                                return;
+                            }
+                            try {
+                                await deleteDoc(refMsg);
+                            } catch (_) {}
+                            temporariasPendentes.delete(docSnap.id);
+                        }, 3500);
+                        temporariasPendentes.set(docSnap.id, { timeout, ref: refMsg });
+                    }
+                }
             });
 
             areaMensagensPrivadas.replaceChildren(frag);
             areaMensagensPrivadas.scrollTop = areaMensagensPrivadas.scrollHeight;
+
+            // Anexa data-msg-id aos containers para permitir a revalidação no timeout
+            // (precisa ser feito APÓS replaceChildren)
+            const filhos = areaMensagensPrivadas.querySelectorAll('.msg-item');
+            docs.forEach((docSnap, idx) => {
+                if (filhos[idx]) filhos[idx].setAttribute('data-msg-id', docSnap.id);
+            });
         }
 
         formMensagemPrivada.addEventListener('submit', async (e) => {
@@ -1124,12 +1145,8 @@
             }
         }
 
-        // ===== MONITOR DE NÃO LIDAS (sem query de coleção) =====
-        // Como as regras impedem "list" em /conversas, escutamos DOCUMENTO por DOCUMENTO,
-        // usando os UIDs de quem está online. Para cada UID (≠ meu), montamos o convId
-        // e escutamos o cabeçalho + a subcoleção de mensagens daquela conversa.
-        // Isso não abre a conversa visualmente; só conta não lidas para badges.
-        const unsubsNaoLidas = new Map(); // outroUid -> { conv, msgs }
+        // ===== MONITOR DE NÃO LIDAS (documento por documento) =====
+        const unsubsNaoLidas = new Map();
 
         function registrarMonitorConversa(outroUid) {
             if (!usuarioAtual) return;
@@ -1139,10 +1156,8 @@
             const convId = montarConvId(usuarioAtual.uid, outroUid);
             const refConv = doc(db, 'conversas', convId);
 
-            // 1) Cabeçalho da conversa — só para saber se existe
             const unsubConv = onSnapshot(refConv, (snapConv) => {
                 if (!snapConv.exists()) return;
-                // 2) Subcoleção — se ainda não escutamos, escuta agora
                 if (unsubsNaoLidas.get(outroUid)?.msgs) return;
 
                 const qm = query(
@@ -1151,6 +1166,13 @@
                     limit(200)
                 );
                 const unsubMsgs = onSnapshot(qm, (snapMsg) => {
+                    // Se esta conversa está aberta, não conta como não lida
+                    const estaAberta = conversaAtual && conversaAtual.convId === convId;
+                    if (estaAberta) {
+                        contagemNaoLidasPorUid.set(outroUid, 0);
+                        atualizarBadgesNaoLidas();
+                        return;
+                    }
                     const ultimaLeitura = mapaNaoLidas[convId] || 0;
                     let naoLidas = 0;
                     snapMsg.forEach((d) => {
@@ -1168,9 +1190,6 @@
                 const atual = unsubsNaoLidas.get(outroUid) || {};
                 unsubsNaoLidas.set(outroUid, { conv: unsubConv, msgs: unsubMsgs, ...atual });
             }, (err) => {
-                // Se a conversa ainda não existe (primeiro contato), o onSnapshot emitirá
-                // snapshot com !exists; permission-denied só se regra bloquear leitura de doc inexistente.
-                // Ignoramos para não poluir.
                 if (err?.code !== 'permission-denied') {
                     console.warn('Erro monitor cabeçalho não lidas', outroUid, err?.code);
                 }
@@ -1360,9 +1379,9 @@
                 if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
                 if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
                 if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+                cancelarTemporariasPendentes();
                 pararMonitorNaoLidas();
                 conversaAtual = null;
-                temporariasAgendadas.clear();
                 modalPrivado.classList.remove('aberto');
                 modalPrivado.setAttribute('aria-hidden', 'true');
                 pararDigitando();
@@ -1609,7 +1628,6 @@
                     });
                     fragMobile.appendChild(liMobile);
 
-                    // Registra monitor de não lidas para esta conversa
                     registrarMonitorConversa(u.uid);
                 });
 
