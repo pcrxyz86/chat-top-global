@@ -283,10 +283,27 @@
         @media (max-width: 767px) {
             .btn-apagar-todos { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
         }
+
+        /* Esconde a tela de login enquanto o estado inicial do auth carrega */
+        body.auth-carregando #telaLogin { display: none !important; }
+        body.auth-carregando #telaChat { display: none !important; }
+        #telaCarregando {
+            position: fixed; inset: 0; display: none;
+            align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.6); z-index: 50;
+        }
+        body.auth-carregando #telaCarregando { display: flex; }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-3 md:p-4">
+<body class="flex items-center justify-center min-h-screen p-3 md:p-4 auth-carregando">
     <div id="estrelas" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <div id="telaCarregando">
+        <div class="flex flex-col items-center gap-2">
+            <i class="fa fa-spinner fa-spin text-3xl text-indigo-500"></i>
+            <p class="text-sm text-indigo-600 font-medium">Carregando…</p>
+        </div>
+    </div>
 
     <button id="btnTema" title="Mudar cor do tema" aria-label="Mudar tema">
         <i class="fa fa-paint-brush"></i>
@@ -516,7 +533,9 @@
             signInWithEmailAndPassword,
             sendPasswordResetEmail,
             onAuthStateChanged,
-            signOut
+            signOut,
+            setPersistence,
+            browserLocalPersistence
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
         import {
             getFirestore, collection, addDoc, query, orderBy, limit,
@@ -536,6 +555,13 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
+
+        // ====== PERSISTÊNCIA DO LOGIN ======
+        // Mantém a sessão salva no navegador (não sai ao atualizar a página).
+        // Só sai quando o usuário clicar no botão "Sair".
+        setPersistence(auth, browserLocalPersistence).catch((err) => {
+            console.warn('Falha ao definir persistência local:', err);
+        });
 
         const isMobile = window.matchMedia('(max-width: 767px)').matches;
         const prefereReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1001,13 +1027,17 @@
             });
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA MIM) ===
         function apagarPrivadaParaMim(convId, msgId, itemEl) {
+            // Remove imediatamente da tela
+            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
+            // Salva no localStorage para não reaparecer ao recarregar
             const apagadas = carregarPrivadasApagadas(convId);
             apagadas.add(msgId);
             salvarPrivadasApagadas(convId, apagadas);
-            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA TODOS) ===
         async function apagarPrivadaParaTodos(convId, msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1016,10 +1046,13 @@
                 'Esta ação não pode ser desfeita.'
             );
             if (!ok) return;
+
+            // Remove imediatamente da tela (antes do await)
+            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
+
             try {
                 const refMsg = doc(db, 'conversas', convId, 'mensagens', msgId);
                 await deleteDoc(refMsg);
-                if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             } catch (err) {
                 console.error('Erro ao apagar para todos (privada):', err);
                 if (err.code === 'permission-denied') {
@@ -1118,14 +1151,15 @@
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
                         const t = setTimeout(async () => {
+                            // Remove imediatamente da tela
+                            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                            if (div.parentNode) div.parentNode.removeChild(div);
                             try {
                                 const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
                                 await deleteDoc(refMsg);
                             } catch (e) {
-                                // Se as regras bloquearem, oculta localmente
-                                apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
+                                apagarPrivadaParaMim(convIdNoMomento, docSnap.id, null);
                             }
-                            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(docSnap.id, { timeout: t });
                     });
@@ -1230,13 +1264,15 @@
             );
             if (!opcao) return;
 
+            // Limpa imediatamente a tela
+            areaMensagensPrivadas.innerHTML =
+                '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
+
             try {
                 const snap = await getDocs(collection(db, 'conversas', conversaAtual.convId, 'mensagens'));
                 const apagadas = carregarPrivadasApagadas(conversaAtual.convId);
                 snap.forEach((d) => apagadas.add(d.id));
                 salvarPrivadasApagadas(conversaAtual.convId, apagadas);
-                areaMensagensPrivadas.innerHTML =
-                    '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
                 alert('Conversa limpa para você. As mensagens continuam visíveis para o outro participante.');
             } catch (err) {
                 console.error(err);
@@ -1456,6 +1492,9 @@
         });
 
         onAuthStateChanged(auth, async (user) => {
+            // Remove o estado de carregamento assim que o auth resolver
+            document.body.classList.remove('auth-carregando');
+
             if (user) {
                 usuarioAtual = user;
                 telaLogin.classList.add('hidden');
@@ -1615,12 +1654,14 @@
             }
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA MIM) — PÚBLICA ===
         function apagarPublicaParaMim(msgId, itemEl) {
+            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             publicasApagadas.add(msgId);
             salvarPublicasApagadas(publicasApagadas);
-            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA TODOS) — PÚBLICA ===
         async function apagarPublicaParaTodos(msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1629,10 +1670,13 @@
                 'Esta ação não pode ser desfeita.'
             );
             if (!ok) return;
+
+            // Remove imediatamente da tela (antes do await)
+            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
+
             try {
                 const refMsg = doc(db, 'mensagens', msgId);
                 await deleteDoc(refMsg);
-                if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             } catch (err) {
                 console.error('Erro ao apagar para todos (pública):', err);
                 if (err.code === 'permission-denied') {
@@ -1732,13 +1776,15 @@
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
                         const t = setTimeout(async () => {
+                            // Remove imediatamente da tela
+                            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+                            if (div.parentNode) div.parentNode.removeChild(div);
                             try {
                                 const refMsg = doc(db, 'mensagens', m.id);
                                 await deleteDoc(refMsg);
                             } catch (e) {
-                                apagarPublicaParaMim(m.id, div);
+                                apagarPublicaParaMim(m.id, null);
                             }
-                            if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(m.id, { timeout: t });
                     });
