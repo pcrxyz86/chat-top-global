@@ -40,30 +40,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        #fundoPersonalizado {
-            position: fixed; inset: 0; z-index: -2;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-        #fundoPersonalizado.ativo { opacity: 1; }
-
-        #fundoOverlay {
-            position: fixed; inset: 0; z-index: -1;
-            background: linear-gradient(135deg,
-                rgba(224, 247, 250, 0.55) 0%,
-                rgba(199, 210, 254, 0.55) 50%,
-                rgba(224, 231, 255, 0.55) 100%);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-        #fundoOverlay.ativo { opacity: 1; }
-
         @keyframes flutuar {
             0%, 100% { transform: translate3d(0,0,0); }
             50% { transform: translate3d(0,-8px,0); }
@@ -174,22 +150,9 @@
         }
         #btnTema:active { transform: scale(0.9); }
 
-        #btnFundo {
-            position: fixed; top: 12px; left: 64px; z-index: 9999;
-            width: 44px; height: 44px; border-radius: 50%;
-            background: white; box-shadow: 0 4px 14px rgba(0,0,0,0.15);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.1rem; cursor: pointer;
-            border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
-            transition: transform 0.2s ease;
-        }
-        #btnFundo:active { transform: scale(0.9); }
-
         body.chat-aberto #btnTema { top: auto; left: auto; bottom: 12px; right: 12px; }
-        body.chat-aberto #btnFundo { top: auto; left: auto; bottom: 12px; right: 64px; }
         @media (max-width: 767px) {
             body.chat-aberto #btnTema { top: 70px; bottom: auto; right: 12px; left: auto; }
-            body.chat-aberto #btnFundo { top: 70px; bottom: auto; right: 64px; left: auto; }
         }
 
         .painel-online { background: #ffffff; border-left: 1px solid #e5e7eb; }
@@ -290,9 +253,11 @@
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
 
+        /* Mensagens clicáveis (para abrir menu de ações) */
         .msg-item .mensagem { cursor: pointer; }
         .msg-item .mensagem:active { transform: scale(0.99); }
 
+        /* Menu de ações da mensagem */
         #menuAcoesMsg {
             position: fixed; inset: 0; z-index: 10000;
             background: rgba(0,0,0,0.35);
@@ -330,76 +295,6 @@
         #menuAcoesMsg .opcao.perigo { color: #dc2626; }
         #menuAcoesMsg .opcao.cancelar { color: #4b5563; border-top: 1px solid #f1f5f9; }
 
-        #painelFundo {
-            position: fixed; inset: 0; z-index: 10001;
-            background: rgba(0,0,0,0.45);
-            display: none; align-items: center; justify-content: center;
-            padding: 16px;
-        }
-        #painelFundo.aberto { display: flex; }
-        #painelFundo .caixa {
-            background: #ffffff; border-radius: 20px;
-            width: 100%; max-width: 420px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.25);
-            overflow: hidden;
-            animation: menuSurgir 0.18s ease-out;
-        }
-        #painelFundo .topo {
-            padding: 14px 18px;
-            border-bottom: 1px solid #f1f5f9;
-            display: flex; align-items: center; justify-content: space-between;
-        }
-        #painelFundo .topo h3 {
-            font-size: 15px; font-weight: 600; color: #1f2937;
-            display: flex; align-items: center; gap: 8px;
-        }
-        #painelFundo .topo button {
-            width: 32px; height: 32px; border-radius: 50%;
-            background: #f3f4f6; color: #4b5563; border: none; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-        }
-        #painelFundo .conteudo { padding: 16px 18px 18px; }
-        #painelFundo label {
-            display: block; font-size: 12px; font-weight: 600;
-            color: #4b5563; margin-bottom: 6px;
-        }
-        #painelFundo input[type="url"] {
-            width: 100%; padding: 10px 14px;
-            border: 2px solid #e5e7eb; border-radius: 12px;
-            font-size: 14px; outline: none;
-            transition: border-color 0.15s ease;
-        }
-        #painelFundo input[type="url"]:focus { border-color: var(--cor-primaria); }
-        #painelFundo .dica {
-            font-size: 11px; color: #6b7280; margin-top: 6px; line-height: 1.4;
-        }
-        #painelFundo .botoes {
-            display: flex; gap: 8px; margin-top: 14px;
-        }
-        #painelFundo .botoes button {
-            flex: 1; padding: 11px 14px; border-radius: 12px;
-            font-size: 14px; font-weight: 600; cursor: pointer;
-            border: none; transition: filter 0.15s ease, transform 0.15s ease;
-        }
-        #painelFundo .botoes button:active { transform: scale(0.97); }
-        #painelFundo .btnAplicar {
-            background: linear-gradient(90deg, var(--cor-primaria), var(--cor-secundaria));
-            color: white;
-        }
-        #painelFundo .btnAplicar:hover { filter: brightness(1.08); }
-        #painelFundo .btnRemover {
-            background: #fee2e2; color: #b91c1c;
-        }
-        #painelFundo .btnRemover:hover { background: #fecaca; }
-        #painelFundo .preview {
-            margin-top: 12px;
-            height: 120px; border-radius: 12px;
-            background-size: cover; background-position: center;
-            border: 1px solid #e5e7eb;
-            display: none;
-        }
-        #painelFundo .preview.ativo { display: block; }
-
         body.auth-carregando #telaLogin { display: none !important; }
         body.auth-carregando #telaChat { display: none !important; }
         #telaCarregando {
@@ -411,8 +306,6 @@
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-3 md:p-4 auth-carregando">
-    <div id="fundoPersonalizado"></div>
-    <div id="fundoOverlay"></div>
     <div id="estrelas" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
     <div id="telaCarregando">
@@ -424,9 +317,6 @@
 
     <button id="btnTema" title="Mudar cor do tema" aria-label="Mudar tema">
         <i class="fa fa-paint-brush"></i>
-    </button>
-    <button id="btnFundo" title="Imagem de fundo (global)" aria-label="Imagem de fundo">
-        <i class="fa fa-picture-o"></i>
     </button>
 
     <!-- ================= TELA DE LOGIN / CADASTRO ================= -->
@@ -662,36 +552,6 @@
         </div>
     </div>
 
-    <!-- ================= PAINEL DE FUNDO GLOBAL ================= -->
-    <div id="painelFundo" aria-hidden="true">
-        <div class="caixa">
-            <div class="topo">
-                <h3><i class="fa fa-picture-o"></i> Imagem de fundo global</h3>
-                <button type="button" id="fecharPainelFundo" aria-label="Fechar">
-                    <i class="fa fa-times"></i>
-                </button>
-            </div>
-            <div class="conteudo">
-                <label for="urlFundo">URL da imagem WebP (GitHub)</label>
-                <input type="url" id="urlFundo" placeholder="https://raw.githubusercontent.com/usuario/repo/main/fundo.webp" autocomplete="off">
-                <p class="dica">
-                    Use o link <strong>raw</strong> do GitHub. Exemplo:
-                    <code>https://raw.githubusercontent.com/SEU_USUARIO/SEU_REPO/main/fundo.webp</code><br>
-                    A imagem será aplicada para <strong>todos os usuários</strong> em tempo real.
-                </p>
-                <div class="preview" id="previewFundo"></div>
-                <div class="botoes">
-                    <button type="button" class="btnRemover" id="btnRemoverFundo">
-                        <i class="fa fa-trash-o"></i> Remover
-                    </button>
-                    <button type="button" class="btnAplicar" id="btnAplicarFundo">
-                        <i class="fa fa-check"></i> Aplicar
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import {
@@ -730,150 +590,6 @@
         const isMobile = window.matchMedia('(max-width: 767px)').matches;
         const prefereReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ====== IMAGEM DE FUNDO GLOBAL (Firestore) ======
-        const DOC_CONFIG_FUNDO = doc(db, 'config', 'fundo');
-        const elFundo = document.getElementById('fundoPersonalizado');
-        const elOverlay = document.getElementById('fundoOverlay');
-        const painelFundo = document.getElementById('painelFundo');
-        const urlFundoInput = document.getElementById('urlFundo');
-        const previewFundo = document.getElementById('previewFundo');
-        const CHAVE_FUNDO_CACHE = 'chatTopMundial_fundoUrlCache';
-        let unsubscribeFundo = null;
-        let urlFundoAtual = '';
-
-        function aplicarFundo(url) {
-            const u = (url || '').trim();
-            urlFundoAtual = u;
-            if (u) {
-                elFundo.style.backgroundImage = `url("${u.replace(/"/g, '\\"')}")`;
-                elFundo.classList.add('ativo');
-                elOverlay.classList.add('ativo');
-            } else {
-                elFundo.style.backgroundImage = '';
-                elFundo.classList.remove('ativo');
-                elOverlay.classList.remove('ativo');
-            }
-        }
-
-        // Cache local para carregar rápido antes do Firestore responder
-        try {
-            const cache = localStorage.getItem(CHAVE_FUNDO_CACHE) || '';
-            if (cache) aplicarFundo(cache);
-        } catch (_) {}
-
-        function iniciarListenerFundo() {
-            if (unsubscribeFundo) return;
-            unsubscribeFundo = onSnapshot(DOC_CONFIG_FUNDO, (snap) => {
-                if (!snap.exists()) {
-                    aplicarFundo('');
-                    try { localStorage.removeItem(CHAVE_FUNDO_CACHE); } catch (_) {}
-                    if (urlFundoInput) urlFundoInput.value = '';
-                    return;
-                }
-                const d = snap.data();
-                const url = (d.url || '').trim();
-                aplicarFundo(url);
-                try { localStorage.setItem(CHAVE_FUNDO_CACHE, url); } catch (_) {}
-                if (urlFundoInput && document.activeElement !== urlFundoInput) {
-                    urlFundoInput.value = url;
-                }
-                if (url) {
-                    previewFundo.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
-                    previewFundo.classList.add('ativo');
-                } else {
-                    previewFundo.classList.remove('ativo');
-                    previewFundo.style.backgroundImage = '';
-                }
-            }, (err) => {
-                console.warn('Erro listener fundo:', err?.code);
-            });
-        }
-
-        function pararListenerFundo() {
-            if (unsubscribeFundo) { unsubscribeFundo(); unsubscribeFundo = null; }
-        }
-
-        function abrirPainelFundo() {
-            painelFundo.classList.add('aberto');
-            painelFundo.setAttribute('aria-hidden', 'false');
-            if (urlFundoInput) urlFundoInput.value = urlFundoAtual || '';
-        }
-        function fecharPainelFundo() {
-            painelFundo.classList.remove('aberto');
-            painelFundo.setAttribute('aria-hidden', 'true');
-        }
-
-        document.getElementById('btnFundo').addEventListener('click', abrirPainelFundo);
-        document.getElementById('fecharPainelFundo').addEventListener('click', fecharPainelFundo);
-        painelFundo.addEventListener('click', (e) => {
-            if (e.target === painelFundo) fecharPainelFundo();
-        });
-
-        urlFundoInput.addEventListener('input', () => {
-            const u = urlFundoInput.value.trim();
-            if (u) {
-                previewFundo.style.backgroundImage = `url("${u.replace(/"/g, '\\"')}")`;
-                previewFundo.classList.add('ativo');
-            } else {
-                previewFundo.classList.remove('ativo');
-                previewFundo.style.backgroundImage = '';
-            }
-        });
-
-        document.getElementById('btnAplicarFundo').addEventListener('click', async () => {
-            if (!usuarioAtual) {
-                alert('Você precisa estar logado para alterar o fundo global.');
-                return;
-            }
-            const u = urlFundoInput.value.trim();
-            if (!u) {
-                alert('Cole a URL da imagem WebP primeiro.');
-                return;
-            }
-            if (!/^https?:\/\//i.test(u)) {
-                alert('Informe uma URL válida começando com http:// ou https://');
-                return;
-            }
-            try {
-                await setDoc(DOC_CONFIG_FUNDO, {
-                    url: u,
-                    atualizadoPor: usuarioAtual.uid,
-                    atualizadoEm: serverTimestamp()
-                }, { merge: true });
-                fecharPainelFundo();
-            } catch (err) {
-                console.error('Erro ao salvar fundo global:', err);
-                if (err.code === 'permission-denied') {
-                    alert('Sem permissão para alterar o fundo global. Verifique as regras do Firestore.');
-                } else {
-                    alert('Erro ao salvar fundo: ' + (err.code || err.message));
-                }
-            }
-        });
-
-        document.getElementById('btnRemoverFundo').addEventListener('click', async () => {
-            if (!usuarioAtual) {
-                alert('Você precisa estar logado para alterar o fundo global.');
-                return;
-            }
-            try {
-                await setDoc(DOC_CONFIG_FUNDO, {
-                    url: '',
-                    atualizadoPor: usuarioAtual.uid,
-                    atualizadoEm: serverTimestamp()
-                }, { merge: true });
-                fecharPainelFundo();
-            } catch (err) {
-                console.error('Erro ao remover fundo global:', err);
-                if (err.code === 'permission-denied') {
-                    alert('Sem permissão para alterar o fundo global. Verifique as regras do Firestore.');
-                } else {
-                    alert('Erro ao remover fundo: ' + (err.code || err.message));
-                }
-            }
-        });
-
-        // ====== ESTRELAS ======
         if (!prefereReduzido) {
             const containerEstrelas = document.getElementById('estrelas');
             const qtdEstrelas = isMobile ? 12 : 40;
@@ -1072,6 +788,7 @@
         let timerDigitando = null;
         let digitandoAtivo = false;
 
+        // Digitando privado
         let unsubscribeDigitandoPrivado = null;
         let timerDigitandoPrivado = null;
         let digitandoPrivadoAtivo = false;
@@ -1351,6 +1068,7 @@
             });
         }
 
+        // === DIGITANDO PRIVADO ===
         function iniciarListenerDigitandoPrivado(convId) {
             if (unsubscribeDigitandoPrivado) unsubscribeDigitandoPrivado();
             if (!indicadorDigitandoPrivado) return;
@@ -1426,13 +1144,14 @@
             pararDigitandoPrivado();
         });
 
+        // === MENU DE AÇÕES DA MENSAGEM ===
         const menuAcoesMsg = document.getElementById('menuAcoesMsg');
         const menuAcoesTexto = document.getElementById('menuAcoesTexto');
         const menuAcaoApagarMim = document.getElementById('menuAcaoApagarMim');
         const menuAcaoApagarTodos = document.getElementById('menuAcaoApagarTodos');
         const menuAcaoCancelar = document.getElementById('menuAcaoCancelar');
 
-        let contextoMenu = null;
+        let contextoMenu = null; // { tipo: 'publica'|'privada', msgId, ehMinha, itemEl, convId?, texto, temporaria }
 
         function abrirMenuAcoes(contexto) {
             contextoMenu = contexto;
@@ -1440,9 +1159,11 @@
             menuAcoesTexto.textContent = texto ? `"${texto.slice(0, 80)}${texto.length > 80 ? '…' : ''}"` : 'Mensagem';
 
             if (contexto.ehMinha) {
+                // Minhas mensagens: só "apagar para todos"
                 menuAcaoApagarMim.style.display = 'none';
                 menuAcaoApagarTodos.style.display = 'flex';
             } else {
+                // Mensagens recebidas: só "apagar para mim"
                 menuAcaoApagarMim.style.display = 'flex';
                 menuAcaoApagarTodos.style.display = 'none';
             }
@@ -1484,6 +1205,7 @@
             }
         });
 
+        // === EXCLUSÃO IMEDIATA (PARA MIM) — PRIVADA ===
         function apagarPrivadaParaMim(convId, msgId, itemEl) {
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             const apagadas = carregarPrivadasApagadas(convId);
@@ -1491,6 +1213,7 @@
             salvarPrivadasApagadas(convId, apagadas);
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA TODOS) — PRIVADA ===
         async function apagarPrivadaParaTodos(convId, msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1549,6 +1272,7 @@
 
                 const textoSeguro = escapeHTML(m.texto || '');
 
+                // Abre o menu de ações ao clicar na bolha (sem ícones)
                 const abrirMenu = (ev) => {
                     ev.stopPropagation();
                     abrirMenuAcoes({
@@ -1617,6 +1341,7 @@
                         temporariasPendentes.set(docSnap.id, { timeout: t });
                     });
 
+                    // Clique na bolha (fora do botão "ver") abre o menu de ações
                     wrap.addEventListener('click', abrirMenu);
 
                     const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
@@ -1945,9 +1670,6 @@
                 publicasApagadasParaTodos.clear();
                 idsRenderizados.clear();
 
-                // Inicia listener do fundo global
-                iniciarListenerFundo();
-
                 try {
                     const refPerfil = doc(db, 'usuarios', user.uid);
                     const snap = await getDoc(refPerfil);
@@ -2000,7 +1722,6 @@
                 if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
                 if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
                 if (unsubscribeDigitandoPrivado) { unsubscribeDigitandoPrivado(); unsubscribeDigitandoPrivado = null; }
-                pararListenerFundo();
                 cancelarTemporariasPendentes();
                 pararMonitorNaoLidas();
                 conversaAtual = null;
@@ -2113,12 +1834,14 @@
             }
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA MIM) — PÚBLICA ===
         function apagarPublicaParaMim(msgId, itemEl) {
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             publicasApagadas.add(msgId);
             salvarPublicasApagadas(publicasApagadas);
         }
 
+        // === EXCLUSÃO IMEDIATA (PARA TODOS) — PÚBLICA ===
         async function apagarPublicaParaTodos(msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -2529,7 +2252,6 @@
                 fecharConversaPrivada();
                 pararMonitorNaoLidas();
                 fecharMenuAcoes();
-                pararListenerFundo();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
                         online: false,
