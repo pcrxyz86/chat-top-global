@@ -83,7 +83,6 @@
             background: #fee2e2; color: #991b1b;
         }
 
-        /* NOVO: mensagem temporária bloqueada até clique */
         .msg-temp-bloqueada {
             cursor: pointer;
             user-select: none;
@@ -264,7 +263,6 @@
             flex-shrink: 0;
         }
 
-        /* NOVO: modo privado ocupa a mesma janela do chat */
         .modo-privado .painel-online { display: none !important; }
         .modo-privado #indicadorDigitando { display: none !important; }
 
@@ -308,11 +306,12 @@
             </div>
 
             <form id="formAuth" class="space-y-3 md:space-y-4">
-                <div id="campoNome" class="relative hidden">
+                <!-- NOVO: Campo de nome de usuário também no login -->
+                <div id="campoNome" class="relative">
                     <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-lg">
                         <i class="fa fa-user"></i>
                     </span>
-                    <input type="text" id="nome" placeholder="Seu nome" maxlength="30"
+                    <input type="text" id="nome" placeholder="Nome de usuário" maxlength="30"
                         class="w-full pl-11 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                 </div>
 
@@ -399,7 +398,8 @@
                 <div class="flex items-center gap-2 md:gap-3">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
                     <div>
-                        <h2 class="font-bold text-base md:text-lg">Chat Top Mundial</h2>
+                        <!-- NOVO: Título "Chat Público" -->
+                        <h2 class="font-bold text-base md:text-lg">Chat Público</h2>
                         <p class="text-xs md:text-sm text-white/80" id="boasVindas">Conectando o mundo</p>
                     </div>
                 </div>
@@ -414,7 +414,7 @@
                 </div>
             </div>
 
-            <!-- Cabeçalho privado (substitui o público quando em modo privado) -->
+            <!-- Cabeçalho privado -->
             <div id="headerChatPrivado" class="bg-gradient-primario text-white p-3 hidden items-center justify-between">
                 <div class="flex items-center gap-2 min-w-0">
                     <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
@@ -433,15 +433,11 @@
 
             <div class="flex flex-1 overflow-hidden">
                 <div class="flex-1 flex flex-col min-w-0">
-                    <!-- Área pública -->
                     <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
-
-                    <!-- Área privada (mesma janela) -->
                     <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40 hidden"></div>
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
 
-                    <!-- Form público -->
                     <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white flex">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPublica">
                             <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000" autocomplete="off"
@@ -453,7 +449,6 @@
                         </form>
                     </div>
 
-                    <!-- Form privado -->
                     <div id="formMensagemPrivada" class="p-2 border-t border-gray-200 bg-white hidden flex-col">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPrivadaForm">
                             <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
@@ -665,7 +660,8 @@
 
         function alternarModo(cadastro) {
             modoCadastro = cadastro;
-            campoNome.classList.toggle('hidden', !cadastro);
+            // O campo nome agora aparece sempre (login e cadastro), mas só é obrigatório no cadastro
+            campoNome.classList.toggle('hidden', false);
             campoGenero.classList.toggle('hidden', !cadastro);
             campoCaptcha.classList.toggle('hidden', !cadastro);
 
@@ -680,6 +676,11 @@
 
             inputSenha.placeholder = cadastro ? 'Senha (mín. 6 caracteres)' : 'Senha';
             inputSenha.autocomplete = cadastro ? 'new-password' : 'current-password';
+
+            // Ajusta o placeholder do campo nome conforme o modo
+            const inputNome = document.getElementById('nome');
+            inputNome.placeholder = cadastro ? 'Seu nome' : 'Nome de usuário (opcional)';
+            inputNome.required = cadastro;
 
             msgErro.classList.add('hidden');
         }
@@ -751,7 +752,7 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ====== CHAT PRIVADO (mesma janela) ======
+        // ====== CHAT PRIVADO ======
         const headerChatPublico = document.getElementById('headerChatPublico');
         const headerChatPrivado = document.getElementById('headerChatPrivado');
         const privadoAvatar = document.getElementById('privadoAvatar');
@@ -770,7 +771,6 @@
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
 
-        // Temporárias aguardando clique para revelar
         const temporariasPendentes = new Map();
 
         function cancelarTemporariasPendentes() {
@@ -780,7 +780,6 @@
             temporariasPendentes.clear();
         }
 
-        // ===== CONTADOR DE NÃO LIDAS =====
         const CHAVE_NAO_LIDAS = 'chatTopMundial_naoLidas';
         function carregarMapaNaoLidas() {
             try {
@@ -832,7 +831,6 @@
             privadoNome.textContent = outroNome || 'Usuário';
             privadoStatus.textContent = 'online';
 
-            // === NOVO: entra em "modo privado" na mesma janela ===
             cardChat.classList.add('modo-privado');
             areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Carregando conversa…</div>';
 
@@ -878,12 +876,10 @@
             cancelarTemporariasPendentes();
             conversaAtual = null;
 
-            // === NOVO: sai do modo privado ===
             cardChat.classList.remove('modo-privado');
             areaMensagensPrivadas.innerHTML = '';
             entradaMensagemPrivada.value = '';
 
-            // Restaura foco no chat público
             if (entradaMensagem) entradaMensagem.focus();
         }
 
@@ -960,9 +956,6 @@
             });
         }
 
-        // Renderiza as mensagens privadas. Temporárias do OUTRO ficam BLOQUEADAS
-        // até o destinatário clicar. Ao clicar, o texto aparece por ~3s e a
-        // mensagem é apagada no Firestore.
         function renderizarMensagensPrivadas(docs, convId) {
             if (!docs.length) {
                 areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
@@ -986,7 +979,6 @@
                 const textoSeguro = escapeHTML(m.texto || '');
 
                 if (ehMinha) {
-                    // Minhas mensagens (temporárias ou não) aparecem normalmente
                     const badgeTemp = m.temporaria
                         ? `<span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>`
                         : '';
@@ -1000,9 +992,7 @@
                     return;
                 }
 
-                // Mensagem do OUTRO
                 if (m.temporaria === true) {
-                    // Estado inicial: bloqueada, precisa clicar para ver
                     const wrap = document.createElement('div');
                     wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
                     wrap.innerHTML = `
@@ -1014,12 +1004,10 @@
                         </div>
                         <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
-                    // Clique: revela o texto por ~3s, apaga no Firestore e remove da tela
                     wrap.addEventListener('click', () => {
                         if (wrap.dataset.revelada === '1') return;
                         wrap.dataset.revelada = '1';
 
-                        // Revela o texto
                         wrap.innerHTML = `
                             <div class="flex items-center gap-1 flex-wrap">
                                 <span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>
@@ -1027,13 +1015,11 @@
                             <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
-                        // Após 3s, apaga no Firestore e some
                         const t = setTimeout(async () => {
                             try {
                                 const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
                                 await deleteDoc(refMsg);
                             } catch (_) {}
-                            // Remove o elemento mesmo se o listener demorar
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(docSnap.id, { timeout: t });
@@ -1044,7 +1030,6 @@
                     return;
                 }
 
-                // Mensagem normal do outro
                 const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                 div.innerHTML = `
                     <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
@@ -1168,7 +1153,6 @@
             }
         }
 
-        // ===== MONITOR DE NÃO LIDAS =====
         const unsubsNaoLidas = new Map();
 
         function registrarMonitorConversa(outroUid) {
@@ -1229,8 +1213,6 @@
             contagemNaoLidasPorUid.clear();
         }
 
-        // ================= FIM CHAT PRIVADO =================
-
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
         function corAleatoria(nome) {
@@ -1250,6 +1232,7 @@
             e.preventDefault();
             msgErro.classList.add('hidden');
 
+            const nomeInput = document.getElementById('nome').value.trim();
             const email = document.getElementById('email').value.trim();
             const senha = document.getElementById('senha').value;
 
@@ -1264,7 +1247,7 @@
 
             let nome = '', genero = '';
             if (modoCadastro) {
-                nome = document.getElementById('nome').value.trim();
+                nome = nomeInput;
                 const generoEl = document.querySelector('input[name="genero"]:checked');
                 const captchaInput = document.getElementById('captchaInput').value.trim();
 
@@ -1282,6 +1265,9 @@
                     return;
                 }
                 genero = generoEl.value;
+            } else {
+                // No login, o nome é opcional. Se preenchido, pode ser usado para atualizar o perfil
+                nome = nomeInput;
             }
 
             btnAuth.disabled = true;
@@ -1302,16 +1288,21 @@
                 } else {
                     const cred = await signInWithEmailAndPassword(auth, email, senha);
                     try {
-                        await updateDoc(doc(db, 'usuarios', cred.user.uid), {
+                        const updateData = {
                             online: true,
                             ultimoAcesso: serverTimestamp()
-                        });
+                        };
+                        // Se o usuário digitou um nome no login, atualiza o perfil
+                        if (nome && nome.length >= 2) {
+                            updateData.nome = nome;
+                        }
+                        await updateDoc(doc(db, 'usuarios', cred.user.uid), updateData);
                     } catch (_) {
                         await setDoc(doc(db, 'usuarios', cred.user.uid), {
                             uid: cred.user.uid,
-                            nome: email.split('@')[0],
+                            nome: nome || email.split('@')[0],
                             genero: 'neutro',
-                            cor: corAleatoria(email),
+                            cor: corAleatoria(nome || email),
                             online: true,
                             criadoEm: serverTimestamp(),
                             ultimoAcesso: serverTimestamp()
@@ -1518,7 +1509,7 @@
                 <span class="text-2xl">👋</span>
                 <div class="mensagem mensagem-recebida px-4 py-3">
                     <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
-                    <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Conecte-se com pessoas do mundo todo! 🌍✈️</p>
+                    <p>Bem-vindo(a) ao <strong>Chat Público</strong> do Chat Top Mundial! 💬 Conecte-se com pessoas do mundo todo! 🌍✈️</p>
                 </div>`;
             frag.appendChild(sys);
 
