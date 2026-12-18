@@ -215,6 +215,7 @@
         .dot:nth-child(2) { animation-delay: 0.2s; }
         .dot:nth-child(3) { animation-delay: 0.4s; }
         #indicadorDigitando { min-height: 20px; transition: opacity 0.2s ease; }
+        #indicadorDigitandoPrivado { min-height: 20px; transition: opacity 0.2s ease; }
 
         #drawerOnline {
             position: fixed; inset: 0; z-index: 9998;
@@ -252,37 +253,47 @@
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
 
-        .btn-apagar-msg {
-            position: absolute; top: -6px; right: -6px;
-            width: 22px; height: 22px; border-radius: 50%;
-            background: #ef4444; color: white; font-size: 10px;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            opacity: 0; transition: opacity 0.15s ease, transform 0.15s ease;
-            border: none; z-index: 5;
-        }
-        .msg-item:hover .btn-apagar-msg,
-        .msg-item:focus-within .btn-apagar-msg { opacity: 1; }
-        .btn-apagar-msg:active { transform: scale(0.9); }
-        @media (max-width: 767px) {
-            .btn-apagar-msg { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
-        }
+        /* Mensagens clicáveis (para abrir menu de ações) */
+        .msg-item .mensagem { cursor: pointer; }
+        .msg-item .mensagem:active { transform: scale(0.99); }
 
-        .btn-apagar-todos {
-            position: absolute; top: -6px; left: -6px;
-            width: 22px; height: 22px; border-radius: 50%;
-            background: #dc2626; color: white; font-size: 10px;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            opacity: 0; transition: opacity 0.15s ease, transform 0.15s ease;
-            border: none; z-index: 5;
+        /* Menu de ações da mensagem */
+        #menuAcoesMsg {
+            position: fixed; inset: 0; z-index: 10000;
+            background: rgba(0,0,0,0.35);
+            display: none; align-items: center; justify-content: center;
+            padding: 16px;
         }
-        .msg-item:hover .btn-apagar-todos,
-        .msg-item:focus-within .btn-apagar-todos { opacity: 1; }
-        .btn-apagar-todos:active { transform: scale(0.9); }
-        @media (max-width: 767px) {
-            .btn-apagar-todos { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
+        #menuAcoesMsg.aberto { display: flex; }
+        #menuAcoesMsg .caixa {
+            background: #ffffff; border-radius: 20px;
+            width: 100%; max-width: 320px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: menuSurgir 0.18s ease-out;
         }
+        @keyframes menuSurgir {
+            from { transform: scale(0.95); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+        #menuAcoesMsg .cabecalho {
+            padding: 12px 16px;
+            font-size: 12px; color: #6b7280;
+            border-bottom: 1px solid #f1f5f9;
+            max-height: 90px; overflow: hidden; text-overflow: ellipsis;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        }
+        #menuAcoesMsg .opcao {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 14px 16px;
+            font-size: 15px; font-weight: 500;
+            background: transparent; border: none; text-align: left;
+            cursor: pointer; transition: background 0.15s ease;
+        }
+        #menuAcoesMsg .opcao:hover { background: #f9fafb; }
+        #menuAcoesMsg .opcao:active { background: #f3f4f6; }
+        #menuAcoesMsg .opcao.perigo { color: #dc2626; }
+        #menuAcoesMsg .opcao.cancelar { color: #4b5563; border-top: 1px solid #f1f5f9; }
 
         body.auth-carregando #telaLogin { display: none !important; }
         body.auth-carregando #telaChat { display: none !important; }
@@ -457,6 +468,7 @@
                     <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40 hidden"></div>
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
+                    <div id="indicadorDigitandoPrivado" class="px-4 py-1 text-xs text-gray-500 bg-white/80 items-center gap-2 opacity-0 hidden"></div>
 
                     <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white flex flex-col">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPublica">
@@ -521,6 +533,22 @@
                 </button>
             </div>
             <ul id="listaOnlineMobile" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm"></ul>
+        </div>
+    </div>
+
+    <!-- ================= MENU DE AÇÕES DA MENSAGEM ================= -->
+    <div id="menuAcoesMsg" aria-hidden="true">
+        <div class="caixa">
+            <div class="cabecalho" id="menuAcoesTexto">Mensagem</div>
+            <button type="button" class="opcao perigo" id="menuAcaoApagarMim">
+                <i class="fa fa-trash-o"></i> Apagar para mim
+            </button>
+            <button type="button" class="opcao perigo" id="menuAcaoApagarTodos">
+                <i class="fa fa-trash"></i> Apagar para todos
+            </button>
+            <button type="button" class="opcao cancelar" id="menuAcaoCancelar">
+                <i class="fa fa-times"></i> Cancelar
+            </button>
         </div>
     </div>
 
@@ -744,7 +772,6 @@
         let ultimoDocMaisAntigo = null;
         let semMaisAntigas = false;
 
-        // === CHAT PÚBLICO: controle de apagadas e deduplicação ===
         const CHAVE_PUBLICAS_APAGADAS = 'chatTopMundial_publicasApagadas';
         function carregarPublicasApagadas() {
             try {
@@ -755,14 +782,16 @@
             try { localStorage.setItem(CHAVE_PUBLICAS_APAGADAS, JSON.stringify([...set])); } catch (_) {}
         }
         let publicasApagadas = carregarPublicasApagadas();
-        // Set em memória de IDs apagados "para todos" (evita que o onSnapshot
-        // traga a mensagem de volta antes do deleteDoc concluir)
         const publicasApagadasParaTodos = new Set();
-        // Set de IDs já renderizados para evitar duplicação
         const idsRenderizados = new Set();
 
         let timerDigitando = null;
         let digitandoAtivo = false;
+
+        // Digitando privado
+        let unsubscribeDigitandoPrivado = null;
+        let timerDigitandoPrivado = null;
+        let digitandoPrivadoAtivo = false;
 
         const telaLogin = document.getElementById('telaLogin');
         const telaChat = document.getElementById('telaChat');
@@ -772,6 +801,7 @@
         const entradaMensagem = document.getElementById('entradaMensagem');
         const areaMensagens = document.getElementById('areaMensagens');
         const indicadorDigitando = document.getElementById('indicadorDigitando');
+        const indicadorDigitandoPrivado = document.getElementById('indicadorDigitandoPrivado');
 
         const btnTemporariaPublica = document.getElementById('btnTemporariaPublica');
         const avisoTemporariaPublica = document.getElementById('avisoTemporariaPublica');
@@ -927,6 +957,7 @@
 
             iniciarListenerConversa(convId);
             iniciarListenerMensagensPrivadas(convId, outroUid);
+            iniciarListenerDigitandoPrivado(convId);
 
             const convIdNoMomento = convId;
             setTimeout(() => {
@@ -946,12 +977,20 @@
         function fecharConversaPrivada() {
             if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
             if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+            if (unsubscribeDigitandoPrivado) { unsubscribeDigitandoPrivado(); unsubscribeDigitandoPrivado = null; }
+            pararDigitandoPrivado();
             cancelarTemporariasPendentes();
             conversaAtual = null;
 
             cardChat.classList.remove('modo-privado');
             areaMensagensPrivadas.innerHTML = '';
             entradaMensagemPrivada.value = '';
+            if (indicadorDigitandoPrivado) {
+                indicadorDigitandoPrivado.classList.add('hidden');
+                indicadorDigitandoPrivado.classList.remove('flex');
+                indicadorDigitandoPrivado.style.opacity = '0';
+                indicadorDigitandoPrivado.innerHTML = '';
+            }
 
             if (entradaMensagem) entradaMensagem.focus();
         }
@@ -1029,6 +1068,143 @@
             });
         }
 
+        // === DIGITANDO PRIVADO ===
+        function iniciarListenerDigitandoPrivado(convId) {
+            if (unsubscribeDigitandoPrivado) unsubscribeDigitandoPrivado();
+            if (!indicadorDigitandoPrivado) return;
+
+            unsubscribeDigitandoPrivado = onSnapshot(
+                collection(db, 'conversas', convId, 'digitando'),
+                (snapshot) => {
+                    const agora = Date.now();
+                    const nomes = [];
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d.uid === usuarioAtual.uid) return;
+                        const ts = d.atualizadoEm?.toMillis?.() || 0;
+                        if (agora - ts < EXPIRACAO_DIGITANDO_MS) {
+                            nomes.push(d.nome || 'Alguém');
+                        }
+                    });
+
+                    if (nomes.length === 0) {
+                        indicadorDigitandoPrivado.style.opacity = '0';
+                        indicadorDigitandoPrivado.innerHTML = '';
+                    } else {
+                        indicadorDigitandoPrivado.classList.remove('hidden');
+                        indicadorDigitandoPrivado.classList.add('flex');
+                        indicadorDigitandoPrivado.style.opacity = '1';
+                        indicadorDigitandoPrivado.innerHTML = `
+                            <span class="flex items-center gap-1">
+                                <strong>${escapeHTML(nomes[0])}</strong> está digitando
+                                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                            </span>`;
+                    }
+                },
+                (err) => console.warn('Erro listener digitando privado:', err?.code)
+            );
+        }
+
+        function marcarDigitandoPrivado() {
+            if (!usuarioAtual || !perfilCache || !conversaAtual) return;
+            if (digitandoPrivadoAtivo) return;
+            digitandoPrivadoAtivo = true;
+            setDoc(
+                doc(db, 'conversas', conversaAtual.convId, 'digitando', usuarioAtual.uid),
+                {
+                    uid: usuarioAtual.uid,
+                    nome: perfilCache.nome || 'Anônimo',
+                    atualizadoEm: serverTimestamp()
+                }
+            ).catch(() => {});
+        }
+
+        function pararDigitandoPrivado() {
+            if (!usuarioAtual || !conversaAtual) { digitandoPrivadoAtivo = false; return; }
+            if (!digitandoPrivadoAtivo) return;
+            digitandoPrivadoAtivo = false;
+            deleteDoc(doc(db, 'conversas', conversaAtual.convId, 'digitando', usuarioAtual.uid)).catch(() => {});
+        }
+
+        entradaMensagemPrivada.addEventListener('input', () => {
+            if (!entradaMensagemPrivada.value.trim()) {
+                clearTimeout(timerDigitandoPrivado);
+                pararDigitandoPrivado();
+                return;
+            }
+            marcarDigitandoPrivado();
+            clearTimeout(timerDigitandoPrivado);
+            timerDigitandoPrivado = setTimeout(() => {
+                pararDigitandoPrivado();
+            }, 2500);
+        });
+
+        entradaMensagemPrivada.addEventListener('blur', () => {
+            clearTimeout(timerDigitandoPrivado);
+            pararDigitandoPrivado();
+        });
+
+        // === MENU DE AÇÕES DA MENSAGEM ===
+        const menuAcoesMsg = document.getElementById('menuAcoesMsg');
+        const menuAcoesTexto = document.getElementById('menuAcoesTexto');
+        const menuAcaoApagarMim = document.getElementById('menuAcaoApagarMim');
+        const menuAcaoApagarTodos = document.getElementById('menuAcaoApagarTodos');
+        const menuAcaoCancelar = document.getElementById('menuAcaoCancelar');
+
+        let contextoMenu = null; // { tipo: 'publica'|'privada', msgId, ehMinha, itemEl, convId?, texto, temporaria }
+
+        function abrirMenuAcoes(contexto) {
+            contextoMenu = contexto;
+            const texto = (contexto.texto || '').trim();
+            menuAcoesTexto.textContent = texto ? `"${texto.slice(0, 80)}${texto.length > 80 ? '…' : ''}"` : 'Mensagem';
+
+            if (contexto.ehMinha) {
+                // Minhas mensagens: só "apagar para todos"
+                menuAcaoApagarMim.style.display = 'none';
+                menuAcaoApagarTodos.style.display = 'flex';
+            } else {
+                // Mensagens recebidas: só "apagar para mim"
+                menuAcaoApagarMim.style.display = 'flex';
+                menuAcaoApagarTodos.style.display = 'none';
+            }
+
+            menuAcoesMsg.classList.add('aberto');
+            menuAcoesMsg.setAttribute('aria-hidden', 'false');
+        }
+
+        function fecharMenuAcoes() {
+            menuAcoesMsg.classList.remove('aberto');
+            menuAcoesMsg.setAttribute('aria-hidden', 'true');
+            contextoMenu = null;
+        }
+
+        menuAcaoCancelar.addEventListener('click', fecharMenuAcoes);
+        menuAcoesMsg.addEventListener('click', (e) => {
+            if (e.target === menuAcoesMsg) fecharMenuAcoes();
+        });
+
+        menuAcaoApagarMim.addEventListener('click', () => {
+            if (!contextoMenu) return;
+            const { tipo, msgId, itemEl, convId } = contextoMenu;
+            fecharMenuAcoes();
+            if (tipo === 'publica') {
+                apagarPublicaParaMim(msgId, itemEl);
+            } else {
+                apagarPrivadaParaMim(convId, msgId, itemEl);
+            }
+        });
+
+        menuAcaoApagarTodos.addEventListener('click', () => {
+            if (!contextoMenu) return;
+            const { tipo, msgId, itemEl, convId } = contextoMenu;
+            fecharMenuAcoes();
+            if (tipo === 'publica') {
+                apagarPublicaParaTodos(msgId, itemEl);
+            } else {
+                apagarPrivadaParaTodos(convId, msgId, itemEl);
+            }
+        });
+
         // === EXCLUSÃO IMEDIATA (PARA MIM) — PRIVADA ===
         function apagarPrivadaParaMim(convId, msgId, itemEl) {
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
@@ -1078,8 +1254,12 @@
             }
 
             const frag = document.createDocumentFragment();
+            const idsPrivRenderizados = new Set();
 
             docsVisiveis.forEach((docSnap) => {
+                if (idsPrivRenderizados.has(docSnap.id)) return;
+                idsPrivRenderizados.add(docSnap.id);
+
                 const m = docSnap.data();
                 const ehMinha = m.uid === usuarioAtual.uid;
                 const div = document.createElement('div');
@@ -1092,13 +1272,18 @@
 
                 const textoSeguro = escapeHTML(m.texto || '');
 
-                const btnApagarTodos = ehMinha
-                    ? `<button type="button" class="btn-apagar-todos" title="Apagar para todos" aria-label="Apagar para todos"><i class="fa fa-trash"></i></button>`
-                    : '';
-
-                const btnApagarMim = !ehMinha
-                    ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
-                    : '';
+                // Abre o menu de ações ao clicar na bolha (sem ícones)
+                const abrirMenu = (ev) => {
+                    ev.stopPropagation();
+                    abrirMenuAcoes({
+                        tipo: 'privada',
+                        msgId: docSnap.id,
+                        ehMinha,
+                        itemEl: div,
+                        convId: convIdNoMomento,
+                        texto: m.texto || ''
+                    });
+                };
 
                 if (ehMinha) {
                     const badgeTemp = m.temporaria
@@ -1109,15 +1294,9 @@
                             <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
                             <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
-                        </div>
-                        ${btnApagarTodos}`;
-                    const btnEl = div.querySelector('.btn-apagar-todos');
-                    if (btnEl) {
-                        btnEl.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            apagarPrivadaParaTodos(convIdNoMomento, docSnap.id, div);
-                        });
-                    }
+                        </div>`;
+                    const bolha = div.querySelector('.mensagem');
+                    if (bolha) bolha.addEventListener('click', abrirMenu);
                     frag.appendChild(div);
                     return;
                 }
@@ -1162,17 +1341,12 @@
                         temporariasPendentes.set(docSnap.id, { timeout: t });
                     });
 
+                    // Clique na bolha (fora do botão "ver") abre o menu de ações
+                    wrap.addEventListener('click', abrirMenu);
+
+                    const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
+                    div.innerHTML = `<div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>`;
                     div.appendChild(wrap);
-                    const btnWrap = document.createElement('div');
-                    btnWrap.innerHTML = btnApagarMim;
-                    const btnEl = btnWrap.firstElementChild;
-                    if (btnEl) {
-                        btnEl.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
-                        });
-                        div.appendChild(btnEl);
-                    }
                     frag.appendChild(div);
                     return;
                 }
@@ -1183,16 +1357,9 @@
                     <div class="mensagem mensagem-recebida px-3 py-2">
                         <p>${textoSeguro}</p>
                         <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                    </div>
-                    ${btnApagarMim}`;
-
-                const btnEl = div.querySelector('.btn-apagar-msg');
-                if (btnEl) {
-                    btnEl.addEventListener('click', (ev) => {
-                        ev.stopPropagation();
-                        apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
-                    });
-                }
+                    </div>`;
+                const bolha = div.querySelector('.mensagem');
+                if (bolha) bolha.addEventListener('click', abrirMenu);
 
                 frag.appendChild(div);
             });
@@ -1210,6 +1377,8 @@
             const btnEnviar = formMensagemPrivadaForm.querySelector('button[type="submit"]');
             entradaMensagemPrivada.disabled = true;
             btnEnviar.disabled = true;
+            clearTimeout(timerDigitandoPrivado);
+            pararDigitandoPrivado();
 
             try {
                 let perfil = perfilCache;
@@ -1552,12 +1721,15 @@
                 if (unsubscribeDigitando) { unsubscribeDigitando(); unsubscribeDigitando = null; }
                 if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
                 if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
+                if (unsubscribeDigitandoPrivado) { unsubscribeDigitandoPrivado(); unsubscribeDigitandoPrivado = null; }
                 cancelarTemporariasPendentes();
                 pararMonitorNaoLidas();
                 conversaAtual = null;
                 cardChat.classList.remove('modo-privado');
                 pararDigitando();
+                pararDigitandoPrivado();
                 fecharDrawerOnline();
+                fecharMenuAcoes();
                 telaChat.classList.add('hidden');
                 telaLogin.classList.remove('hidden');
                 document.body.classList.remove('chat-aberto');
@@ -1577,7 +1749,6 @@
             return btn;
         }
 
-        // === LISTENER MENSAGENS PÚBLICAS (corrigido) ===
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
@@ -1590,7 +1761,6 @@
             unsubscribeMensagens = onSnapshot(q, (snapshot) => {
                 primeiraPaginaDocs = snapshot.docs;
 
-                // Mantém as mensagens antigas já carregadas (mais antigas que a primeira página)
                 const antigas = todasMensagens.filter(m => {
                     if (!primeiraPaginaDocs.length) return true;
                     const maisAntigaNova = primeiraPaginaDocs[primeiraPaginaDocs.length - 1];
@@ -1599,10 +1769,8 @@
                     return tMsg < tNova;
                 });
 
-                // Novas mensagens da primeira página (ordem crescente)
                 const novas = snapshot.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
 
-                // Deduplica por id
                 const vistos = new Set();
                 const combinadas = [];
                 for (const msg of [...antigas, ...novas]) {
@@ -1648,7 +1816,6 @@
                 if (!snap.empty) {
                     ultimoDocMaisAntigo = snap.docs[snap.docs.length - 1];
                     const maisAntigas = snap.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
-                    // Deduplica
                     const vistos = new Set(todasMensagens.map(m => m.id));
                     const novasAntigas = maisAntigas.filter(m => !vistos.has(m.id));
                     todasMensagens = [...novasAntigas, ...todasMensagens];
@@ -1684,8 +1851,6 @@
             );
             if (!ok) return;
 
-            // Marca como apagada em memória ANTES de remover e de chamar o Firestore
-            // Isso evita que o onSnapshot traga a mensagem de volta
             publicasApagadasParaTodos.add(msgId);
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
 
@@ -1725,10 +1890,8 @@
             frag.appendChild(sys);
 
             todasMensagens.forEach((m) => {
-                // Pula se já foi apagada para mim ou para todos (em memória)
                 if (publicasApagadas.has(m.id)) return;
                 if (publicasApagadasParaTodos.has(m.id)) return;
-                // Deduplica
                 if (idsRenderizados.has(m.id)) return;
                 idsRenderizados.add(m.id);
 
@@ -1743,13 +1906,16 @@
 
                 const textoSeguro = escapeHTML(m.texto || '');
 
-                const btnApagarTodos = ehMinha
-                    ? `<button type="button" class="btn-apagar-todos" title="Apagar para todos" aria-label="Apagar para todos"><i class="fa fa-trash"></i></button>`
-                    : '';
-
-                const btnApagarMim = !ehMinha
-                    ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
-                    : '';
+                const abrirMenu = (ev) => {
+                    ev.stopPropagation();
+                    abrirMenuAcoes({
+                        tipo: 'publica',
+                        msgId: m.id,
+                        ehMinha,
+                        itemEl: div,
+                        texto: m.texto || ''
+                    });
+                };
 
                 if (ehMinha) {
                     const badgeTemp = m.temporaria
@@ -1760,15 +1926,9 @@
                             <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
                             <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
-                        </div>
-                        ${btnApagarTodos}`;
-                    const btnEl = div.querySelector('.btn-apagar-todos');
-                    if (btnEl) {
-                        btnEl.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            apagarPublicaParaTodos(m.id, div);
-                        });
-                    }
+                        </div>`;
+                    const bolha = div.querySelector('.mensagem');
+                    if (bolha) bolha.addEventListener('click', abrirMenu);
                 } else if (m.temporaria === true) {
                     const wrap = document.createElement('div');
                     wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
@@ -1810,20 +1970,11 @@
                         temporariasPendentes.set(m.id, { timeout: t });
                     });
 
+                    wrap.addEventListener('click', abrirMenu);
+
                     const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                     div.innerHTML = `<div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>`;
                     div.appendChild(wrap);
-
-                    const btnWrap = document.createElement('div');
-                    btnWrap.innerHTML = btnApagarMim;
-                    const btnEl = btnWrap.firstElementChild;
-                    if (btnEl) {
-                        btnEl.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            apagarPublicaParaMim(m.id, div);
-                        });
-                        div.appendChild(btnEl);
-                    }
                 } else {
                     const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                     const nomeSeguro = escapeHTML(m.nome || 'Anônimo');
@@ -1833,16 +1984,9 @@
                             <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
                             <p>${textoSeguro}</p>
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                        </div>
-                        ${btnApagarMim}`;
-
-                    const btnEl = div.querySelector('.btn-apagar-msg');
-                    if (btnEl) {
-                        btnEl.addEventListener('click', (ev) => {
-                            ev.stopPropagation();
-                            apagarPublicaParaMim(m.id, div);
-                        });
-                    }
+                        </div>`;
+                    const bolha = div.querySelector('.mensagem');
+                    if (bolha) bolha.addEventListener('click', abrirMenu);
                 }
                 frag.appendChild(div);
             });
@@ -2104,8 +2248,10 @@
             try {
                 if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
                 pararDigitando();
+                pararDigitandoPrivado();
                 fecharConversaPrivada();
                 pararMonitorNaoLidas();
+                fecharMenuAcoes();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
                         online: false,
@@ -2131,6 +2277,7 @@
         document.addEventListener('visibilitychange', () => {
             if (document.hidden && usuarioAtual) {
                 pararDigitando();
+                pararDigitandoPrivado();
                 updateDoc(doc(db, 'usuarios', usuarioAtual.uid), { online: false }).catch(() => {});
             } else if (!document.hidden && usuarioAtual) {
                 updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
