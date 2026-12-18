@@ -83,39 +83,20 @@
             background: #fee2e2; color: #991b1b;
         }
 
-        /* Mensagem temporária bloqueada — clique apenas na imagem/cadeado */
-        .msg-temp-bloqueada {
-            user-select: none;
-        }
+        .msg-temp-bloqueada { user-select: none; }
         .msg-temp-bloqueada .conteudo-temp {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-style: italic;
-            color: #6b7280;
-            font-size: 0.85rem;
+            display: flex; align-items: center; gap: 6px;
+            font-style: italic; color: #6b7280; font-size: 0.85rem;
         }
         .msg-temp-imagem {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 12px;
-            background: #f3f4f6;
-            border: 1px dashed #9ca3af;
-            color: #4b5563;
-            font-style: normal;
-            font-weight: 600;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            cursor: pointer; padding: 6px 10px; border-radius: 12px;
+            background: #f3f4f6; border: 1px dashed #9ca3af; color: #4b5563;
+            font-style: normal; font-weight: 600;
             transition: transform 0.15s ease, background 0.15s ease;
         }
-        .msg-temp-imagem:hover {
-            background: #e5e7eb;
-        }
-        .msg-temp-imagem:active {
-            transform: scale(0.96);
-        }
+        .msg-temp-imagem:hover { background: #e5e7eb; }
+        .msg-temp-imagem:active { transform: scale(0.96); }
 
         .estrela {
             position: absolute; width: 3px; height: 3px;
@@ -159,30 +140,19 @@
         .btn-primario:active { transform: scale(0.97); }
 
         #btnTema {
-            position: fixed;
-            top: 12px; left: 12px;
-            z-index: 9999;
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            background: white;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+            position: fixed; top: 12px; left: 12px; z-index: 9999;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: white; box-shadow: 0 4px 14px rgba(0,0,0,0.15);
             display: flex; align-items: center; justify-content: center;
             font-size: 1.2rem; cursor: pointer;
-            border: 2px solid var(--cor-primaria);
-            color: var(--cor-primaria);
+            border: 2px solid var(--cor-primaria); color: var(--cor-primaria);
             transition: transform 0.2s ease;
         }
         #btnTema:active { transform: scale(0.9); }
 
-        body.chat-aberto #btnTema {
-            top: auto; left: auto;
-            bottom: 12px; right: 12px;
-        }
+        body.chat-aberto #btnTema { top: auto; left: auto; bottom: 12px; right: 12px; }
         @media (max-width: 767px) {
-            body.chat-aberto #btnTema {
-                top: 70px; bottom: auto;
-                right: 12px; left: auto;
-            }
+            body.chat-aberto #btnTema { top: 70px; bottom: auto; right: 12px; left: auto; }
         }
 
         .painel-online { background: #ffffff; border-left: 1px solid #e5e7eb; }
@@ -200,8 +170,7 @@
 
         .tab-ativa {
             border-bottom: 3px solid var(--cor-primaria);
-            color: var(--cor-primaria);
-            font-weight: 600;
+            color: var(--cor-primaria); font-weight: 600;
         }
 
         .card-glass { background: #ffffff; }
@@ -266,27 +235,16 @@
         .user-online-item:active { background: #eef2ff; }
 
         .badge-nao-lidas {
-            background: #ef4444;
-            color: white;
-            font-size: 10px;
-            font-weight: 700;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-left: auto;
-            flex-shrink: 0;
+            background: #ef4444; color: white; font-size: 10px; font-weight: 700;
+            min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-left: auto; flex-shrink: 0;
         }
 
         .modo-privado .painel-online { display: none !important; }
         .modo-privado #indicadorDigitando { display: none !important; }
-
         .modo-privado #headerChatPublico { display: none !important; }
         .modo-privado #headerChatPrivado { display: flex !important; }
-
         .modo-privado #areaMensagens { display: none !important; }
         .modo-privado #formMensagem { display: none !important; }
         .modo-privado #areaMensagensPrivadas { display: block !important; }
@@ -294,78 +252,36 @@
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
 
-        /* Botão de apagar mensagem (para mim) */
         .btn-apagar-msg {
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #ef4444;
-            color: white;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            opacity: 0;
-            transition: opacity 0.15s ease, transform 0.15s ease;
-            border: none;
-            z-index: 5;
+            position: absolute; top: -6px; right: -6px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #ef4444; color: white; font-size: 10px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            opacity: 0; transition: opacity 0.15s ease, transform 0.15s ease;
+            border: none; z-index: 5;
         }
         .msg-item:hover .btn-apagar-msg,
-        .msg-item:focus-within .btn-apagar-msg {
-            opacity: 1;
-        }
-        .btn-apagar-msg:active {
-            transform: scale(0.9);
-        }
+        .msg-item:focus-within .btn-apagar-msg { opacity: 1; }
+        .btn-apagar-msg:active { transform: scale(0.9); }
         @media (max-width: 767px) {
-            .btn-apagar-msg {
-                opacity: 1;
-                width: 24px;
-                height: 24px;
-                font-size: 11px;
-            }
+            .btn-apagar-msg { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
         }
 
-        /* Botão de apagar para todos (mensagens próprias) */
         .btn-apagar-todos {
-            position: absolute;
-            top: -6px;
-            left: -6px;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: #dc2626;
-            color: white;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            opacity: 0;
-            transition: opacity 0.15s ease, transform 0.15s ease;
-            border: none;
-            z-index: 5;
+            position: absolute; top: -6px; left: -6px;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #dc2626; color: white; font-size: 10px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            opacity: 0; transition: opacity 0.15s ease, transform 0.15s ease;
+            border: none; z-index: 5;
         }
         .msg-item:hover .btn-apagar-todos,
-        .msg-item:focus-within .btn-apagar-todos {
-            opacity: 1;
-        }
-        .btn-apagar-todos:active {
-            transform: scale(0.9);
-        }
+        .msg-item:focus-within .btn-apagar-todos { opacity: 1; }
+        .btn-apagar-todos:active { transform: scale(0.9); }
         @media (max-width: 767px) {
-            .btn-apagar-todos {
-                opacity: 1;
-                width: 24px;
-                height: 24px;
-                font-size: 11px;
-            }
+            .btn-apagar-todos { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
         }
     </style>
 </head>
@@ -484,7 +400,6 @@
     <div id="telaChat" class="hidden w-full max-w-4xl relative z-10">
         <div id="cardChat" class="card-glass rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
 
-            <!-- Cabeçalho público -->
             <div id="headerChatPublico" class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
                 <div class="flex items-center gap-2 md:gap-3">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
@@ -504,7 +419,6 @@
                 </div>
             </div>
 
-            <!-- Cabeçalho privado -->
             <div id="headerChatPrivado" class="bg-gradient-primario text-white p-3 hidden items-center justify-between">
                 <div class="flex items-center gap-2 min-w-0">
                     <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
@@ -528,7 +442,6 @@
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
 
-                    <!-- Form público com botão de mensagem temporária -->
                     <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white flex flex-col">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPublica">
                             <button type="button" id="btnTemporariaPublica" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
@@ -547,7 +460,6 @@
                         </p>
                     </div>
 
-                    <!-- Form privado -->
                     <div id="formMensagemPrivada" class="p-2 border-t border-gray-200 bg-white hidden flex-col">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPrivadaForm">
                             <button type="button" id="btnTemporaria" title="Mensagem temporária (apaga após ver)" aria-label="Mensagem temporária"
@@ -581,7 +493,6 @@
         </div>
     </div>
 
-    <!-- ================= DRAWER ONLINE (MOBILE) ================= -->
     <div id="drawerOnline" aria-hidden="true">
         <div class="painel">
             <div class="p-4 border-b border-gray-200 bg-indigo-50 flex items-center justify-between">
@@ -597,7 +508,6 @@
         </div>
     </div>
 
-    <!-- ======================= SCRIPT ======================= -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import {
@@ -630,7 +540,6 @@
         const isMobile = window.matchMedia('(max-width: 767px)').matches;
         const prefereReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ====== ESTRELAS ======
         if (!prefereReduzido) {
             const containerEstrelas = document.getElementById('estrelas');
             const qtdEstrelas = isMobile ? 12 : 40;
@@ -649,7 +558,6 @@
             containerEstrelas.appendChild(frag);
         }
 
-        // ====== TEMAS ======
         const temas = [
             { nome:'Azul', primaria:'#6366f1', secundaria:'#8b5cf6', destaque:'#06b6d4',
               fundo1:'#e0f7fa', fundo2:'#c7d2fe', fundo3:'#e0e7ff',
@@ -709,7 +617,6 @@
             aplicarTema(temaAtual);
         });
 
-        // ====== CAPTCHA ======
         let resultadoCaptcha = 0;
         function gerarCaptcha() {
             const operadores = ['+', '-', '×'];
@@ -736,7 +643,6 @@
         gerarCaptcha();
         document.getElementById('novoCaptcha').addEventListener('click', gerarCaptcha);
 
-        // ====== MOSTRAR/ESCONDER SENHA ======
         const btnMostrarSenha = document.getElementById('mostrarSenha');
         const inputSenha = document.getElementById('senha');
         btnMostrarSenha.addEventListener('click', () => {
@@ -747,7 +653,6 @@
                 : '<i class="fa fa-eye-slash"></i>';
         });
 
-        // ====== ABAS ======
         let modoCadastro = false;
         const tabEntrar = document.getElementById('tabEntrar');
         const tabCadastrar = document.getElementById('tabCadastrar');
@@ -804,7 +709,6 @@
             return map[code] || 'Erro: ' + code;
         }
 
-        // ====== ESTADO ======
         let usuarioAtual = null;
         let unsubscribeMensagens = null;
         let unsubscribeUsuarios = null;
@@ -880,7 +784,6 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ====== CHAT PRIVADO ======
         const headerChatPublico = document.getElementById('headerChatPublico');
         const headerChatPrivado = document.getElementById('headerChatPrivado');
         const privadoAvatar = document.getElementById('privadoAvatar');
@@ -1098,7 +1001,6 @@
             });
         }
 
-        // Apaga mensagem privada "para mim" (oculta localmente)
         function apagarPrivadaParaMim(convId, msgId, itemEl) {
             const apagadas = carregarPrivadasApagadas(convId);
             apagadas.add(msgId);
@@ -1106,7 +1008,6 @@
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
         }
 
-        // Apaga mensagem privada "para todos" (deleteDoc no Firestore)
         async function apagarPrivadaParaTodos(convId, msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1120,8 +1021,16 @@
                 await deleteDoc(refMsg);
                 if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             } catch (err) {
-                console.error(err);
-                alert('Erro ao apagar para todos: ' + (err.code || err.message));
+                console.error('Erro ao apagar para todos (privada):', err);
+                if (err.code === 'permission-denied') {
+                    alert(
+                        'Não foi possível apagar para todos.\n\n' +
+                        'As regras do Firestore bloquearam esta ação. ' +
+                        'Verifique se a regra de delete permite o dono da mensagem.'
+                    );
+                } else {
+                    alert('Erro ao apagar para todos: ' + (err.code || err.message));
+                }
             }
         }
 
@@ -1151,12 +1060,10 @@
 
                 const textoSeguro = escapeHTML(m.texto || '');
 
-                // Mensagens próprias: botão "apagar para todos" (lixeira vermelha à esquerda)
                 const btnApagarTodos = ehMinha
                     ? `<button type="button" class="btn-apagar-todos" title="Apagar para todos" aria-label="Apagar para todos"><i class="fa fa-trash"></i></button>`
                     : '';
 
-                // Mensagens recebidas: botão "apagar para mim" (lixeira vermelha à direita)
                 const btnApagarMim = !ehMinha
                     ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
                     : '';
@@ -1183,7 +1090,6 @@
                     return;
                 }
 
-                // Mensagem do outro: temporária (bloqueada até clique na imagem/cadeado)
                 if (m.temporaria === true) {
                     const wrap = document.createElement('div');
                     wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
@@ -1215,7 +1121,10 @@
                             try {
                                 const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
                                 await deleteDoc(refMsg);
-                            } catch (_) {}
+                            } catch (e) {
+                                // Se as regras bloquearem, oculta localmente
+                                apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
+                            }
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(docSnap.id, { timeout: t });
@@ -1236,7 +1145,6 @@
                     return;
                 }
 
-                // Mensagem normal do outro
                 const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                 div.innerHTML = `
                     <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
@@ -1312,7 +1220,6 @@
             }
         });
 
-        // Limpar conversa: só oculta para mim
         btnLimparConversa.addEventListener('click', async () => {
             if (!conversaAtual) return;
             const opcao = confirm(
@@ -1446,7 +1353,6 @@
             })[c]);
         }
 
-        // ====== SUBMIT LOGIN/CADASTRO ======
         formAuth.addEventListener('submit', async (e) => {
             e.preventDefault();
             msgErro.classList.add('hidden');
@@ -1536,7 +1442,6 @@
             }
         });
 
-        // ====== RECUPERAR SENHA ======
         document.getElementById('linkRecuperar').addEventListener('click', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value.trim();
@@ -1550,7 +1455,6 @@
             }
         });
 
-        // ====== AUTH STATE ======
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 usuarioAtual = user;
@@ -1627,7 +1531,6 @@
             }
         });
 
-        // ====== BOTÃO "CARREGAR MAIS" ======
         function criarBotaoCarregarMais() {
             const btn = document.createElement('button');
             btn.id = 'btnCarregarMais';
@@ -1637,7 +1540,6 @@
             return btn;
         }
 
-        // ====== LISTENER MENSAGENS PÚBLICAS ======
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
@@ -1673,7 +1575,6 @@
             }, (err) => console.error('Erro listener mensagens:', err));
         }
 
-        // ====== CARREGAR MAIS ANTIGAS ======
         async function carregarMaisAntigas() {
             if (!ultimoDocMaisAntigo || semMaisAntigas) return;
             const btn = document.getElementById('btnCarregarMais');
@@ -1714,14 +1615,12 @@
             }
         }
 
-        // Apaga mensagem pública "para mim" (oculta localmente)
         function apagarPublicaParaMim(msgId, itemEl) {
             publicasApagadas.add(msgId);
             salvarPublicasApagadas(publicasApagadas);
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
         }
 
-        // Apaga mensagem pública "para todos" (deleteDoc no Firestore)
         async function apagarPublicaParaTodos(msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1735,12 +1634,19 @@
                 await deleteDoc(refMsg);
                 if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
             } catch (err) {
-                console.error(err);
-                alert('Erro ao apagar para todos: ' + (err.code || err.message));
+                console.error('Erro ao apagar para todos (pública):', err);
+                if (err.code === 'permission-denied') {
+                    alert(
+                        'Não foi possível apagar para todos.\n\n' +
+                        'As regras do Firestore bloquearam esta ação. ' +
+                        'Verifique se a regra de delete de /mensagens permite o dono da mensagem.'
+                    );
+                } else {
+                    alert('Erro ao apagar para todos: ' + (err.code || err.message));
+                }
             }
         }
 
-        // ====== RENDERIZAÇÃO PÚBLICA ======
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
 
@@ -1772,12 +1678,10 @@
 
                 const textoSeguro = escapeHTML(m.texto || '');
 
-                // Mensagens próprias: botão "apagar para todos"
                 const btnApagarTodos = ehMinha
                     ? `<button type="button" class="btn-apagar-todos" title="Apagar para todos" aria-label="Apagar para todos"><i class="fa fa-trash"></i></button>`
                     : '';
 
-                // Mensagens recebidas: botão "apagar para mim"
                 const btnApagarMim = !ehMinha
                     ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
                     : '';
@@ -1801,7 +1705,6 @@
                         });
                     }
                 } else if (m.temporaria === true) {
-                    // Mensagem temporária recebida: bloqueada até clicar na imagem/cadeado
                     const wrap = document.createElement('div');
                     wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
                     wrap.innerHTML = `
@@ -1832,7 +1735,9 @@
                             try {
                                 const refMsg = doc(db, 'mensagens', m.id);
                                 await deleteDoc(refMsg);
-                            } catch (_) {}
+                            } catch (e) {
+                                apagarPublicaParaMim(m.id, div);
+                            }
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(m.id, { timeout: t });
@@ -1887,7 +1792,6 @@
             }
         }
 
-        // ====== LISTENER USUÁRIOS ONLINE ======
         function iniciarListenerUsuarios() {
             if (unsubscribeUsuarios) unsubscribeUsuarios();
 
@@ -2008,7 +1912,6 @@
             });
         }
 
-        // ====== INDICADOR "DIGITANDO" ======
         const EXPIRACAO_DIGITANDO_MS = 8000;
 
         function iniciarListenerDigitando() {
@@ -2084,7 +1987,6 @@
             pararDigitando();
         });
 
-        // ====== ENVIO DE MENSAGEM PÚBLICA ======
         formMensagemPublica.addEventListener('submit', async (e) => {
             e.preventDefault();
             const texto = entradaMensagem.value.trim();
@@ -2131,7 +2033,6 @@
             }
         });
 
-        // ====== SAIR ======
         document.getElementById('sairChat').addEventListener('click', async () => {
             try {
                 if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
