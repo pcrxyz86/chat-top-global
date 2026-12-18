@@ -40,7 +40,6 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Camada de imagem de fundo personalizada (WebP) */
         #fundoPersonalizado {
             position: fixed; inset: 0; z-index: -2;
             background-size: cover;
@@ -53,7 +52,6 @@
         }
         #fundoPersonalizado.ativo { opacity: 1; }
 
-        /* Overlay para manter legibilidade sobre a imagem */
         #fundoOverlay {
             position: fixed; inset: 0; z-index: -1;
             background: linear-gradient(135deg,
@@ -332,7 +330,6 @@
         #menuAcoesMsg .opcao.perigo { color: #dc2626; }
         #menuAcoesMsg .opcao.cancelar { color: #4b5563; border-top: 1px solid #f1f5f9; }
 
-        /* Painel de fundo personalizado */
         #painelFundo {
             position: fixed; inset: 0; z-index: 10001;
             background: rgba(0,0,0,0.45);
@@ -428,7 +425,7 @@
     <button id="btnTema" title="Mudar cor do tema" aria-label="Mudar tema">
         <i class="fa fa-paint-brush"></i>
     </button>
-    <button id="btnFundo" title="Imagem de fundo" aria-label="Imagem de fundo">
+    <button id="btnFundo" title="Imagem de fundo (global)" aria-label="Imagem de fundo">
         <i class="fa fa-picture-o"></i>
     </button>
 
@@ -665,11 +662,11 @@
         </div>
     </div>
 
-    <!-- ================= PAINEL DE FUNDO PERSONALIZADO ================= -->
+    <!-- ================= PAINEL DE FUNDO GLOBAL ================= -->
     <div id="painelFundo" aria-hidden="true">
         <div class="caixa">
             <div class="topo">
-                <h3><i class="fa fa-picture-o"></i> Imagem de fundo (WebP)</h3>
+                <h3><i class="fa fa-picture-o"></i> Imagem de fundo global</h3>
                 <button type="button" id="fecharPainelFundo" aria-label="Fechar">
                     <i class="fa fa-times"></i>
                 </button>
@@ -679,7 +676,8 @@
                 <input type="url" id="urlFundo" placeholder="https://raw.githubusercontent.com/usuario/repo/main/fundo.webp" autocomplete="off">
                 <p class="dica">
                     Use o link <strong>raw</strong> do GitHub. Exemplo:
-                    <code>https://raw.githubusercontent.com/SEU_USUARIO/SEU_REPO/main/fundo.webp</code>
+                    <code>https://raw.githubusercontent.com/SEU_USUARIO/SEU_REPO/main/fundo.webp</code><br>
+                    A imagem será aplicada para <strong>todos os usuários</strong> em tempo real.
                 </p>
                 <div class="preview" id="previewFundo"></div>
                 <div class="botoes">
@@ -732,16 +730,20 @@
         const isMobile = window.matchMedia('(max-width: 767px)').matches;
         const prefereReduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // ====== IMAGEM DE FUNDO PERSONALIZADA ======
-        const CHAVE_FUNDO = 'chatTopMundial_fundoUrl';
+        // ====== IMAGEM DE FUNDO GLOBAL (Firestore) ======
+        const DOC_CONFIG_FUNDO = doc(db, 'config', 'fundo');
         const elFundo = document.getElementById('fundoPersonalizado');
         const elOverlay = document.getElementById('fundoOverlay');
         const painelFundo = document.getElementById('painelFundo');
         const urlFundoInput = document.getElementById('urlFundo');
         const previewFundo = document.getElementById('previewFundo');
+        const CHAVE_FUNDO_CACHE = 'chatTopMundial_fundoUrlCache';
+        let unsubscribeFundo = null;
+        let urlFundoAtual = '';
 
         function aplicarFundo(url) {
             const u = (url || '').trim();
+            urlFundoAtual = u;
             if (u) {
                 elFundo.style.backgroundImage = `url("${u.replace(/"/g, '\\"')}")`;
                 elFundo.classList.add('ativo');
@@ -753,23 +755,48 @@
             }
         }
 
-        function carregarFundoSalvo() {
-            const salvo = localStorage.getItem(CHAVE_FUNDO) || '';
-            urlFundoInput.value = salvo;
-            if (salvo) {
-                aplicarFundo(salvo);
-                previewFundo.style.backgroundImage = `url("${salvo.replace(/"/g, '\\"')}")`;
-                previewFundo.classList.add('ativo');
-            } else {
-                aplicarFundo('');
-                previewFundo.classList.remove('ativo');
-            }
+        // Cache local para carregar rápido antes do Firestore responder
+        try {
+            const cache = localStorage.getItem(CHAVE_FUNDO_CACHE) || '';
+            if (cache) aplicarFundo(cache);
+        } catch (_) {}
+
+        function iniciarListenerFundo() {
+            if (unsubscribeFundo) return;
+            unsubscribeFundo = onSnapshot(DOC_CONFIG_FUNDO, (snap) => {
+                if (!snap.exists()) {
+                    aplicarFundo('');
+                    try { localStorage.removeItem(CHAVE_FUNDO_CACHE); } catch (_) {}
+                    if (urlFundoInput) urlFundoInput.value = '';
+                    return;
+                }
+                const d = snap.data();
+                const url = (d.url || '').trim();
+                aplicarFundo(url);
+                try { localStorage.setItem(CHAVE_FUNDO_CACHE, url); } catch (_) {}
+                if (urlFundoInput && document.activeElement !== urlFundoInput) {
+                    urlFundoInput.value = url;
+                }
+                if (url) {
+                    previewFundo.style.backgroundImage = `url("${url.replace(/"/g, '\\"')}")`;
+                    previewFundo.classList.add('ativo');
+                } else {
+                    previewFundo.classList.remove('ativo');
+                    previewFundo.style.backgroundImage = '';
+                }
+            }, (err) => {
+                console.warn('Erro listener fundo:', err?.code);
+            });
         }
-        carregarFundoSalvo();
+
+        function pararListenerFundo() {
+            if (unsubscribeFundo) { unsubscribeFundo(); unsubscribeFundo = null; }
+        }
 
         function abrirPainelFundo() {
             painelFundo.classList.add('aberto');
             painelFundo.setAttribute('aria-hidden', 'false');
+            if (urlFundoInput) urlFundoInput.value = urlFundoAtual || '';
         }
         function fecharPainelFundo() {
             painelFundo.classList.remove('aberto');
@@ -793,24 +820,57 @@
             }
         });
 
-        document.getElementById('btnAplicarFundo').addEventListener('click', () => {
+        document.getElementById('btnAplicarFundo').addEventListener('click', async () => {
+            if (!usuarioAtual) {
+                alert('Você precisa estar logado para alterar o fundo global.');
+                return;
+            }
             const u = urlFundoInput.value.trim();
-            if (u && !/^https?:\/\//i.test(u)) {
+            if (!u) {
+                alert('Cole a URL da imagem WebP primeiro.');
+                return;
+            }
+            if (!/^https?:\/\//i.test(u)) {
                 alert('Informe uma URL válida começando com http:// ou https://');
                 return;
             }
-            localStorage.setItem(CHAVE_FUNDO, u);
-            aplicarFundo(u);
-            fecharPainelFundo();
+            try {
+                await setDoc(DOC_CONFIG_FUNDO, {
+                    url: u,
+                    atualizadoPor: usuarioAtual.uid,
+                    atualizadoEm: serverTimestamp()
+                }, { merge: true });
+                fecharPainelFundo();
+            } catch (err) {
+                console.error('Erro ao salvar fundo global:', err);
+                if (err.code === 'permission-denied') {
+                    alert('Sem permissão para alterar o fundo global. Verifique as regras do Firestore.');
+                } else {
+                    alert('Erro ao salvar fundo: ' + (err.code || err.message));
+                }
+            }
         });
 
-        document.getElementById('btnRemoverFundo').addEventListener('click', () => {
-            localStorage.removeItem(CHAVE_FUNDO);
-            urlFundoInput.value = '';
-            previewFundo.classList.remove('ativo');
-            previewFundo.style.backgroundImage = '';
-            aplicarFundo('');
-            fecharPainelFundo();
+        document.getElementById('btnRemoverFundo').addEventListener('click', async () => {
+            if (!usuarioAtual) {
+                alert('Você precisa estar logado para alterar o fundo global.');
+                return;
+            }
+            try {
+                await setDoc(DOC_CONFIG_FUNDO, {
+                    url: '',
+                    atualizadoPor: usuarioAtual.uid,
+                    atualizadoEm: serverTimestamp()
+                }, { merge: true });
+                fecharPainelFundo();
+            } catch (err) {
+                console.error('Erro ao remover fundo global:', err);
+                if (err.code === 'permission-denied') {
+                    alert('Sem permissão para alterar o fundo global. Verifique as regras do Firestore.');
+                } else {
+                    alert('Erro ao remover fundo: ' + (err.code || err.message));
+                }
+            }
         });
 
         // ====== ESTRELAS ======
@@ -1885,6 +1945,9 @@
                 publicasApagadasParaTodos.clear();
                 idsRenderizados.clear();
 
+                // Inicia listener do fundo global
+                iniciarListenerFundo();
+
                 try {
                     const refPerfil = doc(db, 'usuarios', user.uid);
                     const snap = await getDoc(refPerfil);
@@ -1937,6 +2000,7 @@
                 if (unsubscribeMensagensPrivadas) { unsubscribeMensagensPrivadas(); unsubscribeMensagensPrivadas = null; }
                 if (unsubscribeConversa) { unsubscribeConversa(); unsubscribeConversa = null; }
                 if (unsubscribeDigitandoPrivado) { unsubscribeDigitandoPrivado(); unsubscribeDigitandoPrivado = null; }
+                pararListenerFundo();
                 cancelarTemporariasPendentes();
                 pararMonitorNaoLidas();
                 conversaAtual = null;
@@ -2465,6 +2529,7 @@
                 fecharConversaPrivada();
                 pararMonitorNaoLidas();
                 fecharMenuAcoes();
+                pararListenerFundo();
                 if (usuarioAtual) {
                     await updateDoc(doc(db, 'usuarios', usuarioAtual.uid), {
                         online: false,
