@@ -71,6 +71,7 @@
         }
         .titulo-brilhante { color: var(--cor-texto-titulo); }
 
+        /* Balões de mensagem arredondados */
         .mensagem { border-radius: 24px; max-width: 80%; position: relative; word-wrap: break-word; }
         .mensagem-enviada {
             background: linear-gradient(135deg, var(--cor-msg-enviada-1) 0%, var(--cor-msg-enviada-2) 100%);
@@ -269,6 +270,7 @@
             flex-shrink: 0;
         }
 
+        /* Modo privado */
         .modo-privado .painel-online { display: none !important; }
         .modo-privado #indicadorDigitando { display: none !important; }
         .modo-privado #headerChatPublico { display: none !important; }
@@ -280,6 +282,7 @@
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
 
+        /* ====== LAYOUT DE VIDEOCHAMADA (IGUAL À IMAGEM) ====== */
         .video-call-frame {
             background: #ffffff;
             border-radius: 26px;
@@ -325,17 +328,6 @@
         }
         .mirror-video {
             transform: scaleX(-1);
-        }
-
-        /* Adjustments for always-visible video panel inside chat */
-        .video-panel-always {
-            display: flex !important;
-        }
-        .chat-content-flex {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-height: 0;
         }
     </style>
 </head>
@@ -450,11 +442,11 @@
         </div>
     </div>
 
-    <!-- ================= TELA PRINCIPAL: VIDEOCHAMADA SEMPRE VISÍVEL DENTRO DO CHAT ================= -->
+    <!-- ================= TELA PRINCIPAL: VIDEOCHAMADA À ESQUERDA + CHAT À DIREITA ================= -->
     <div id="telaChat" class="hidden w-full max-w-6xl relative z-10 flex flex-col lg:flex-row items-stretch justify-center gap-3 md:gap-4">
 
-        <!-- ========== PAINEL DE VIDEOCHAMADA (SEMPRE VISÍVEL) ========== -->
-        <aside id="painelVideoChamada" class="video-panel-always w-full lg:w-[360px] xl:w-[390px] flex-shrink-0 flex flex-col">
+        <!-- ========== PAINEL DE VIDEOCHAMADA (LADO ESQUERDO) ========== -->
+        <aside id="painelVideoChamada" class="hidden w-full lg:w-[360px] xl:w-[390px] flex-shrink-0 flex flex-col">
             <div id="videoCallFrame" class="video-call-frame flex flex-col h-[500px] sm:h-[540px] lg:h-[90vh] lg:max-h-[700px] p-2.5 sm:p-3 overflow-hidden">
                 <!-- Barra de Status estilo celular -->
                 <div class="flex items-center justify-between px-3 pt-0.5 pb-2 text-slate-900 text-xs font-semibold select-none">
@@ -530,26 +522,31 @@
 
                 <!-- Barra Inferior com os 5 Botões Circulares -->
                 <div class="pt-3 pb-1 px-2 flex items-center justify-between gap-2">
+                    <!-- 1. Microfone -->
                     <button type="button" id="btnToggleMic" title="Microfone" aria-label="Microfone"
                         class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
                         <i id="iconMic" class="fa fa-microphone"></i>
                     </button>
 
+                    <!-- 2. Alto-falante -->
                     <button type="button" id="btnToggleSpeaker" title="Alto-falante" aria-label="Alto-falante"
                         class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
                         <i id="iconSpeaker" class="fa fa-volume-up"></i>
                     </button>
 
+                    <!-- 3. Câmera -->
                     <button type="button" id="btnToggleCam" title="Câmera" aria-label="Câmera"
                         class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
                         <i id="iconCam" class="fa fa-video-camera"></i>
                     </button>
 
+                    <!-- 4. Chat (foca no campo de mensagem ao lado) -->
                     <button type="button" id="btnFocusChat" title="Ir para o chat" aria-label="Ir para o chat"
                         class="ctrl-btn-chat w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
                         <i class="fa fa-commenting-o"></i>
                     </button>
 
+                    <!-- 5. Encerrar Chamada -->
                     <button type="button" id="btnEndCall" title="Encerrar chamada" aria-label="Encerrar chamada"
                         class="ctrl-btn-end w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
                         <i class="fa fa-times"></i>
@@ -558,10 +555,10 @@
             </div>
         </aside>
 
-        <!-- ========== TELA DO CHAT (LADO DIREITO) — SEM CHAT LIVRE PÚBLICO ========== -->
+        <!-- ========== TELA DO CHAT (LADO DIREITO) ========== -->
         <div id="cardChat" class="card-glass flex-1 min-w-0 rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
 
-            <!-- Cabeçalho público (simplificado) -->
+            <!-- Cabeçalho público -->
             <div id="headerChatPublico" class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
                 <div class="flex items-center gap-2 md:gap-3 min-w-0">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
@@ -571,6 +568,11 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5">
+                    <!-- Botão para abrir Videochamada -->
+                    <button id="btnIniciarVideoPublico" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-full text-xs md:text-sm font-medium flex items-center gap-1.5 transition" title="Iniciar videochamada">
+                        <i class="fa fa-video-camera"></i>
+                        <span class="hidden sm:inline">Vídeo</span>
+                    </button>
                     <button id="abrirOnline" class="text-white/90 hover:text-white text-xl p-2 md:hidden" title="Usuários online" aria-label="Usuários online">
                         <i class="fa fa-users"></i>
                         <span id="badgeOnlineMobile" class="ml-1 text-xs bg-white/25 px-1.5 py-0.5 rounded-full">0</span>
@@ -605,28 +607,22 @@
             </div>
 
             <div class="flex flex-1 overflow-hidden">
-                <div class="flex-1 flex flex-col min-w-0 chat-content-flex">
-                    <!-- Área pública: REMOVIDA (agora só exibe um aviso) -->
-                    <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50 flex items-center justify-center">
-                        <div class="text-center text-gray-400 max-w-xs">
-                            <span class="text-4xl block mb-2">💬</span>
-                            <p class="text-sm">O chat livre público foi removido.</p>
-                            <p class="text-xs mt-1">Use o painel de videochamada ao lado ou inicie uma conversa privada com um usuário online.</p>
-                        </div>
-                    </div>
+                <div class="flex-1 flex flex-col min-w-0">
+                    <!-- Área pública -->
+                    <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
 
                     <!-- Área privada -->
                     <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40 hidden"></div>
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
 
-                    <!-- Form público (desabilitado/oculto) -->
-                    <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white hidden">
+                    <!-- Form público -->
+                    <div id="formMensagem" class="p-2 md:p-4 border-t border-gray-200 bg-white flex">
                         <form class="flex items-center gap-2 w-full" id="formMensagemPublica">
-                            <input type="text" id="entradaMensagem" placeholder="Chat público desativado" maxlength="1000" autocomplete="off" disabled
-                                class="flex-1 min-w-0 px-4 md:px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base bg-gray-100">
-                            <button type="submit" aria-label="Enviar" disabled
-                                class="btn-primario w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-white rounded-full flex-shrink-0 opacity-50">
+                            <input type="text" id="entradaMensagem" placeholder="Digite sua mensagem..." maxlength="1000" autocomplete="off"
+                                class="flex-1 min-w-0 px-4 md:px-5 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
+                            <button type="submit" aria-label="Enviar"
+                                class="btn-primario w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-white rounded-full flex-shrink-0">
                                 <i class="fa fa-paper-plane"></i>
                             </button>
                         </form>
@@ -930,7 +926,7 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ====== LÓGICA DE VIDEOCHAMADA ======
+        // ====== LÓGICA DE VIDEOCHAMADA (LADO ESQUERDO) ======
         const painelVideoChamada = document.getElementById('painelVideoChamada');
         const videoCallFrame = document.getElementById('videoCallFrame');
         const remoteCallTitle = document.getElementById('remoteCallTitle');
@@ -1713,9 +1709,7 @@
                 iniciarListenerMensagens();
                 iniciarListenerUsuarios();
                 iniciarListenerDigitando();
-
-                // Start video call automatically (since free chat is removed, video is always visible)
-                iniciarVideoChamada('Joanne');
+                document.getElementById('entradaMensagem').focus();
             } else {
                 usuarioAtual = null;
                 perfilCache = null;
@@ -1756,7 +1750,6 @@
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
-            // Public chat messages are no longer used, but we still listen to keep the system functional
             const q = query(
                 collection(db, 'mensagens'),
                 orderBy('criadoEm', 'desc'),
@@ -1830,27 +1823,65 @@
             }
         }
 
-        // ====== RENDERIZAÇÃO PÚBLICA (agora apenas exibe aviso) ======
+        // ====== RENDERIZAÇÃO PÚBLICA ======
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
 
-            // Since public chat is removed, we just show a placeholder message.
-            const placeholder = document.createElement('div');
-            placeholder.className = 'flex items-center justify-center h-full';
-            placeholder.innerHTML = `
-                <div class="text-center text-gray-400 max-w-xs">
-                    <span class="text-4xl block mb-2">💬</span>
-                    <p class="text-sm">O chat livre público foi removido.</p>
-                    <p class="text-xs mt-1">Use o painel de videochamada ao lado ou inicie uma conversa privada com um usuário online.</p>
-                </div>
-            `;
-            frag.appendChild(placeholder);
+            if (!semMaisAntigas && todasMensagens.length >= TAMANHO_PAGINA) {
+                frag.appendChild(criarBotaoCarregarMais());
+            }
+
+            const sys = document.createElement('div');
+            sys.className = 'flex items-start gap-2 msg-item';
+            sys.innerHTML = `
+                <span class="text-2xl">👋</span>
+                <div class="mensagem mensagem-recebida px-4 py-3">
+                    <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
+                    <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Clique em <strong>Vídeo</strong> para abrir a videochamada ao lado! 🌍✈️</p>
+                </div>`;
+            frag.appendChild(sys);
+
+            todasMensagens.forEach((m) => {
+                const ehMinha = m.uid === usuarioAtual.uid;
+                const div = document.createElement('div');
+                div.className = (ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item');
+
+                const hora = m.criadoEm?.toDate
+                    ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
+                    : '';
+
+                const textoSeguro = escapeHTML(m.texto || '');
+
+                if (ehMinha) {
+                    div.innerHTML = `
+                        <div class="mensagem mensagem-enviada px-3.5 md:px-4 py-2.5 md:py-3">
+                            <p>${textoSeguro}</p>
+                            <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
+                        </div>`;
+                } else {
+                    const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
+                    const nomeSeguro = escapeHTML(m.nome || 'Anônimo');
+                    div.innerHTML = `
+                        <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
+                        <div class="mensagem mensagem-recebida px-3.5 md:px-4 py-2.5 md:py-3">
+                            <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
+                            <p>${textoSeguro}</p>
+                            <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
+                        </div>`;
+                }
+                frag.appendChild(div);
+            });
 
             areaMensagens.replaceChildren(frag);
         }
 
         function rolarParaFimSePerto() {
-            // Not needed anymore for public chat
+            const pertoDoFim = areaMensagens.scrollHeight - areaMensagens.scrollTop - areaMensagens.clientHeight < 200;
+            if (pertoDoFim) {
+                requestAnimationFrame(() => {
+                    areaMensagens.scrollTop = areaMensagens.scrollHeight;
+                });
+            }
         }
 
         // ====== LISTENER USUÁRIOS ONLINE ======
@@ -1983,7 +2014,7 @@
             });
         }
 
-        // ====== INDICADOR "DIGITANDO" (mantido para compatibilidade, mas não exibido no chat público) ======
+        // ====== INDICADOR "DIGITANDO" ======
         const EXPIRACAO_DIGITANDO_MS = 8000;
 
         function iniciarListenerDigitando() {
@@ -2002,7 +2033,6 @@
                     }
                 });
 
-                // Indicator is hidden anyway since public chat is removed
                 if (nomes.length === 0) {
                     indicadorDigitando.style.opacity = '0';
                     indicadorDigitando.innerHTML = '';
@@ -2042,15 +2072,63 @@
             deleteDoc(doc(db, 'digitando', usuarioAtual.uid)).catch(() => {});
         }
 
-        // These listeners are kept but the input is disabled; we remove active listeners on the disabled input.
         entradaMensagem.addEventListener('input', () => {
-            // Public chat disabled, no typing indicator
+            if (!entradaMensagem.value.trim()) {
+                clearTimeout(timerDigitando);
+                pararDigitando();
+                return;
+            }
+            marcarDigitando();
+            clearTimeout(timerDigitando);
+            timerDigitando = setTimeout(() => {
+                pararDigitando();
+            }, 2500);
         });
 
-        // ====== ENVIO DE MENSAGEM PÚBLICA (desativado) ======
+        entradaMensagem.addEventListener('blur', () => {
+            clearTimeout(timerDigitando);
+            pararDigitando();
+        });
+
+        // ====== ENVIO DE MENSAGEM PÚBLICA ======
         formMensagemPublica.addEventListener('submit', async (e) => {
             e.preventDefault();
-            // Disabled
+            const texto = entradaMensagem.value.trim();
+            if (!texto || !usuarioAtual) return;
+            if (texto.length > 1000) { alert('Mensagem muito longa (máx. 1000).'); return; }
+
+            const btnEnviar = formMensagemPublica.querySelector('button[type="submit"]');
+            entradaMensagem.disabled = true;
+            btnEnviar.disabled = true;
+            clearTimeout(timerDigitando);
+            pararDigitando();
+
+            try {
+                let perfil = perfilCache;
+                if (!perfil) {
+                    const snap = await getDoc(doc(db, 'usuarios', usuarioAtual.uid));
+                    perfil = snap.exists() ? snap.data() : { nome:'Anônimo', cor:'#6366f1', genero:'neutro' };
+                    perfilCache = perfil;
+                }
+
+                await addDoc(collection(db, 'mensagens'), {
+                    uid: usuarioAtual.uid,
+                    nome: perfil.nome || 'Anônimo',
+                    genero: perfil.genero || 'neutro',
+                    cor: perfil.cor || '#6366f1',
+                    texto: texto,
+                    criadoEm: serverTimestamp()
+                });
+
+                entradaMensagem.value = '';
+            } catch (err) {
+                console.error(err);
+                alert('Erro ao enviar mensagem: ' + err.message);
+            } finally {
+                entradaMensagem.disabled = false;
+                btnEnviar.disabled = false;
+                entradaMensagem.focus();
+            }
         });
 
         // ====== SAIR ======
