@@ -284,7 +284,6 @@
             .btn-apagar-todos { opacity: 1; width: 24px; height: 24px; font-size: 11px; }
         }
 
-        /* Esconde a tela de login enquanto o estado inicial do auth carrega */
         body.auth-carregando #telaLogin { display: none !important; }
         body.auth-carregando #telaChat { display: none !important; }
         #telaCarregando {
@@ -556,9 +555,6 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ====== PERSISTÊNCIA DO LOGIN ======
-        // Mantém a sessão salva no navegador (não sai ao atualizar a página).
-        // Só sai quando o usuário clicar no botão "Sair".
         setPersistence(auth, browserLocalPersistence).catch((err) => {
             console.warn('Falha ao definir persistência local:', err);
         });
@@ -748,6 +744,7 @@
         let ultimoDocMaisAntigo = null;
         let semMaisAntigas = false;
 
+        // === CHAT PÚBLICO: controle de apagadas e deduplicação ===
         const CHAVE_PUBLICAS_APAGADAS = 'chatTopMundial_publicasApagadas';
         function carregarPublicasApagadas() {
             try {
@@ -758,6 +755,11 @@
             try { localStorage.setItem(CHAVE_PUBLICAS_APAGADAS, JSON.stringify([...set])); } catch (_) {}
         }
         let publicasApagadas = carregarPublicasApagadas();
+        // Set em memória de IDs apagados "para todos" (evita que o onSnapshot
+        // traga a mensagem de volta antes do deleteDoc concluir)
+        const publicasApagadasParaTodos = new Set();
+        // Set de IDs já renderizados para evitar duplicação
+        const idsRenderizados = new Set();
 
         let timerDigitando = null;
         let digitandoAtivo = false;
@@ -1027,17 +1029,15 @@
             });
         }
 
-        // === EXCLUSÃO IMEDIATA (PARA MIM) ===
+        // === EXCLUSÃO IMEDIATA (PARA MIM) — PRIVADA ===
         function apagarPrivadaParaMim(convId, msgId, itemEl) {
-            // Remove imediatamente da tela
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
-            // Salva no localStorage para não reaparecer ao recarregar
             const apagadas = carregarPrivadasApagadas(convId);
             apagadas.add(msgId);
             salvarPrivadasApagadas(convId, apagadas);
         }
 
-        // === EXCLUSÃO IMEDIATA (PARA TODOS) ===
+        // === EXCLUSÃO IMEDIATA (PARA TODOS) — PRIVADA ===
         async function apagarPrivadaParaTodos(convId, msgId, itemEl) {
             const ok = confirm(
                 'Apagar esta mensagem para TODOS?\n\n' +
@@ -1047,7 +1047,6 @@
             );
             if (!ok) return;
 
-            // Remove imediatamente da tela (antes do await)
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
 
             try {
@@ -1151,7 +1150,6 @@
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
                         const t = setTimeout(async () => {
-                            // Remove imediatamente da tela
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                             if (div.parentNode) div.parentNode.removeChild(div);
                             try {
@@ -1264,7 +1262,6 @@
             );
             if (!opcao) return;
 
-            // Limpa imediatamente a tela
             areaMensagensPrivadas.innerHTML =
                 '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
 
@@ -1492,7 +1489,6 @@
         });
 
         onAuthStateChanged(auth, async (user) => {
-            // Remove o estado de carregamento assim que o auth resolver
             document.body.classList.remove('auth-carregando');
 
             if (user) {
@@ -1502,6 +1498,8 @@
                 document.body.classList.add('chat-aberto');
 
                 publicasApagadas = carregarPublicasApagadas();
+                publicasApagadasParaTodos.clear();
+                idsRenderizados.clear();
 
                 try {
                     const refPerfil = doc(db, 'usuarios', user.uid);
@@ -1579,6 +1577,7 @@
             return btn;
         }
 
+        // === LISTENER MENSAGENS PÚBLICAS (corrigido) ===
         function iniciarListenerMensagens() {
             if (unsubscribeMensagens) unsubscribeMensagens();
 
@@ -1591,6 +1590,7 @@
             unsubscribeMensagens = onSnapshot(q, (snapshot) => {
                 primeiraPaginaDocs = snapshot.docs;
 
+                // Mantém as mensagens antigas já carregadas (mais antigas que a primeira página)
                 const antigas = todasMensagens.filter(m => {
                     if (!primeiraPaginaDocs.length) return true;
                     const maisAntigaNova = primeiraPaginaDocs[primeiraPaginaDocs.length - 1];
@@ -1599,8 +1599,18 @@
                     return tMsg < tNova;
                 });
 
+                // Novas mensagens da primeira página (ordem crescente)
                 const novas = snapshot.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
-                todasMensagens = [...antigas, ...novas];
+
+                // Deduplica por id
+                const vistos = new Set();
+                const combinadas = [];
+                for (const msg of [...antigas, ...novas]) {
+                    if (vistos.has(msg.id)) continue;
+                    vistos.add(msg.id);
+                    combinadas.push(msg);
+                }
+                todasMensagens = combinadas;
 
                 if (snapshot.docs.length > 0) {
                     ultimoDocMaisAntigo = snapshot.docs[snapshot.docs.length - 1];
@@ -1638,7 +1648,10 @@
                 if (!snap.empty) {
                     ultimoDocMaisAntigo = snap.docs[snap.docs.length - 1];
                     const maisAntigas = snap.docs.slice().reverse().map(d => ({ id: d.id, ...d.data() }));
-                    todasMensagens = [...maisAntigas, ...todasMensagens];
+                    // Deduplica
+                    const vistos = new Set(todasMensagens.map(m => m.id));
+                    const novasAntigas = maisAntigas.filter(m => !vistos.has(m.id));
+                    todasMensagens = [...novasAntigas, ...todasMensagens];
                     renderizarMensagens();
 
                     requestAnimationFrame(() => {
@@ -1671,7 +1684,9 @@
             );
             if (!ok) return;
 
-            // Remove imediatamente da tela (antes do await)
+            // Marca como apagada em memória ANTES de remover e de chamar o Firestore
+            // Isso evita que o onSnapshot traga a mensagem de volta
+            publicasApagadasParaTodos.add(msgId);
             if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
 
             try {
@@ -1693,6 +1708,7 @@
 
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
+            idsRenderizados.clear();
 
             if (!semMaisAntigas && todasMensagens.length >= TAMANHO_PAGINA) {
                 frag.appendChild(criarBotaoCarregarMais());
@@ -1709,7 +1725,12 @@
             frag.appendChild(sys);
 
             todasMensagens.forEach((m) => {
+                // Pula se já foi apagada para mim ou para todos (em memória)
                 if (publicasApagadas.has(m.id)) return;
+                if (publicasApagadasParaTodos.has(m.id)) return;
+                // Deduplica
+                if (idsRenderizados.has(m.id)) return;
+                idsRenderizados.add(m.id);
 
                 const ehMinha = m.uid === usuarioAtual.uid;
                 const div = document.createElement('div');
@@ -1776,7 +1797,7 @@
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
                         const t = setTimeout(async () => {
-                            // Remove imediatamente da tela
+                            publicasApagadasParaTodos.add(m.id);
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                             if (div.parentNode) div.parentNode.removeChild(div);
                             try {
