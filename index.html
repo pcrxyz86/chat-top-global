@@ -56,23 +56,16 @@
             0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
             40% { opacity: 1; transform: translateY(-2px); }
         }
-        @keyframes ringPulse {
-            0% { box-shadow: 0 0 0 0 rgba(209, 213, 219, 0.35); transform: scale(1); }
-            50% { box-shadow: 0 0 0 18px rgba(209, 213, 219, 0); transform: scale(1.04); }
-            100% { box-shadow: 0 0 0 0 rgba(209, 213, 219, 0); transform: scale(1); }
-        }
 
         .flutuar { animation: flutuar 3s ease-in-out infinite; will-change: transform; }
         .coracao-pulsar { animation: coracaoPulsar 1.5s ease-in-out infinite; will-change: transform; }
-        .ring-avatar-pulse { animation: ringPulse 2.2s infinite ease-in-out; }
 
         @media (min-width: 768px) {
             .titulo-brilhante { animation: brilhoSimples 2.5s ease-in-out infinite; color: var(--cor-texto-titulo); }
         }
         .titulo-brilhante { color: var(--cor-texto-titulo); }
 
-        /* Balões de mensagem arredondados */
-        .mensagem { border-radius: 24px; max-width: 80%; position: relative; word-wrap: break-word; }
+        .mensagem { border-radius: 22px; max-width: 78%; position: relative; word-wrap: break-word; }
         .mensagem-enviada {
             background: linear-gradient(135deg, var(--cor-msg-enviada-1) 0%, var(--cor-msg-enviada-2) 100%);
             color: white; border-bottom-right-radius: 6px; margin-left: auto;
@@ -90,6 +83,7 @@
             background: #fee2e2; color: #991b1b;
         }
 
+        /* NOVO: mensagem temporária bloqueada até clique */
         .msg-temp-bloqueada {
             cursor: pointer;
             user-select: none;
@@ -196,7 +190,7 @@
         .card-glass { background: #ffffff; }
         @media (min-width: 768px) {
             .card-glass {
-                background: rgba(255,255,255,0.92);
+                background: rgba(255,255,255,0.9);
                 -webkit-backdrop-filter: blur(12px);
                 backdrop-filter: blur(12px);
             }
@@ -220,8 +214,8 @@
         }
 
         @media (max-width: 767px) {
-            #cardChat { height: 94vh; max-height: none; }
-            .mensagem { max-width: 86%; }
+            #telaChat > div { height: 92vh; max-height: none; }
+            .mensagem { max-width: 85%; }
         }
 
         #btnCarregarMais { transition: opacity 0.2s ease, transform 0.2s ease; }
@@ -270,68 +264,22 @@
             flex-shrink: 0;
         }
 
-        /* Modo privado */
+        /* NOVO: modo privado ocupa a mesma janela do chat */
         .modo-privado .painel-online { display: none !important; }
         .modo-privado #indicadorDigitando { display: none !important; }
+
         .modo-privado #headerChatPublico { display: none !important; }
         .modo-privado #headerChatPrivado { display: flex !important; }
+
         .modo-privado #areaMensagens { display: none !important; }
         .modo-privado #formMensagem { display: none !important; }
         .modo-privado #areaMensagensPrivadas { display: block !important; }
         .modo-privado #formMensagemPrivada { display: flex !important; }
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
-
-        /* ====== LAYOUT DE VIDEOCHAMADA (IGUAL À IMAGEM) ====== */
-        .video-call-frame {
-            background: #ffffff;
-            border-radius: 26px;
-            border: 3px solid #6366f1;
-            transition: border-color 0.4s ease, box-shadow 0.4s ease;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
-        }
-        .video-call-frame.chamada-conectada {
-            border-color: #f87171;
-        }
-        .video-tile-ringing {
-            background-color: #363945;
-        }
-        .ctrl-btn-dark {
-            background-color: #2f323d;
-            color: #ffffff;
-            transition: all 0.2s ease;
-        }
-        .ctrl-btn-dark:hover {
-            background-color: #3f4352;
-            transform: translateY(-2px);
-        }
-        .ctrl-btn-dark.is-muted {
-            background-color: #ef4444;
-        }
-        .ctrl-btn-chat {
-            background-color: #7c83f7;
-            color: #ffffff;
-            transition: all 0.2s ease;
-        }
-        .ctrl-btn-chat:hover {
-            background-color: #6a72f5;
-            transform: translateY(-2px);
-        }
-        .ctrl-btn-end {
-            background-color: #f86d6d;
-            color: #ffffff;
-            transition: all 0.2s ease;
-        }
-        .ctrl-btn-end:hover {
-            background-color: #f45353;
-            transform: translateY(-2px);
-        }
-        .mirror-video {
-            transform: scaleX(-1);
-        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-2 md:p-4">
+<body class="flex items-center justify-center min-h-screen p-3 md:p-4">
     <div id="estrelas" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
 
     <button id="btnTema" title="Mudar cor do tema" aria-label="Mudar tema">
@@ -442,137 +390,20 @@
         </div>
     </div>
 
-    <!-- ================= TELA PRINCIPAL: VIDEOCHAMADA À ESQUERDA + CHAT À DIREITA ================= -->
-    <div id="telaChat" class="hidden w-full max-w-6xl relative z-10 flex flex-col lg:flex-row items-stretch justify-center gap-3 md:gap-4">
-
-        <!-- ========== PAINEL DE VIDEOCHAMADA (LADO ESQUERDO) ========== -->
-        <aside id="painelVideoChamada" class="hidden w-full lg:w-[360px] xl:w-[390px] flex-shrink-0 flex flex-col">
-            <div id="videoCallFrame" class="video-call-frame flex flex-col h-[500px] sm:h-[540px] lg:h-[90vh] lg:max-h-[700px] p-2.5 sm:p-3 overflow-hidden">
-                <!-- Barra de Status estilo celular -->
-                <div class="flex items-center justify-between px-3 pt-0.5 pb-2 text-slate-900 text-xs font-semibold select-none">
-                    <span id="callClock">10:10</span>
-                    <div class="flex items-center gap-1.5 text-slate-800">
-                        <i class="fa fa-signal text-[11px]"></i>
-                        <i class="fa fa-wifi text-[11px]"></i>
-                        <i class="fa fa-battery-full text-[12px]"></i>
-                    </div>
-                </div>
-
-                <!-- Duas telas empilhadas (Participante em cima + Você embaixo) -->
-                <div class="flex-1 flex flex-col gap-2.5 min-h-0">
-
-                    <!-- BLOCO SUPERIOR: Chamando / Vídeo do Participante -->
-                    <div id="remoteTile" class="relative flex-1 rounded-2xl overflow-hidden video-tile-ringing flex flex-col items-center justify-center transition-all duration-500">
-                        <!-- Cabeçalho sobreposto -->
-                        <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3.5 py-2.5 bg-gradient-to-b from-black/50 to-transparent">
-                            <span class="w-6"></span>
-                            <h3 id="remoteCallTitle" class="text-white font-semibold text-sm sm:text-base tracking-wide drop-shadow">
-                                Chamando Joanne
-                            </h3>
-                            <div class="relative">
-                                <button type="button" id="btnCallMenu" class="w-7 h-7 rounded-full flex items-center justify-center text-white/90 hover:bg-white/15 transition" title="Opções da chamada">
-                                    <i class="fa fa-ellipsis-h"></i>
-                                </button>
-                                <div id="callMenuDropdown" class="hidden absolute right-0 mt-1 w-44 bg-white rounded-2xl shadow-xl border border-gray-100 py-1.5 z-30 text-xs text-gray-700">
-                                    <button type="button" id="btnSimularAtender" class="w-full text-left px-3.5 py-2 hover:bg-indigo-50 flex items-center gap-2 font-medium text-indigo-600">
-                                        <i class="fa fa-video-camera"></i> Atender agora
-                                    </button>
-                                    <button type="button" id="btnAlternarRing" class="w-full text-left px-3.5 py-2 hover:bg-gray-50 flex items-center gap-2">
-                                        <i class="fa fa-refresh"></i> Alternar chamando
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Estado 1: Chamando (Avatar circular cinza pulsante) -->
-                        <div id="ringingState" class="flex flex-col items-center justify-center z-10 px-4">
-                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-[6px] border-[#d1d5db] flex items-center justify-center ring-avatar-pulse bg-[#363945]">
-                                <svg class="w-16 h-16 sm:w-20 sm:h-20 text-[#d1d5db]" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <!-- Estado 2: Conectado (Vídeo do Participante) -->
-                        <div id="connectedRemoteState" class="hidden absolute inset-0 w-full h-full">
-                            <video id="remoteVideoEl" autoplay loop muted playsinline class="w-full h-full object-cover"
-                                poster="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80">
-                                <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-smiling-at-the-camera-on-the-beach-42874-large.mp4" type="video/mp4">
-                            </video>
-                        </div>
-                    </div>
-
-                    <!-- BLOCO INFERIOR: Sua Câmera ("Você") -->
-                    <div id="localTile" class="relative flex-1 rounded-2xl overflow-hidden bg-slate-300 flex items-center justify-center">
-                        <div class="absolute top-0 left-0 right-0 z-20 flex items-center justify-center px-4 py-2 bg-gradient-to-b from-black/40 to-transparent">
-                            <span id="localVideoLabel" class="text-white font-semibold text-sm sm:text-base drop-shadow">Você</span>
-                        </div>
-
-                        <video id="localVideoEl" autoplay muted playsinline class="w-full h-full object-cover mirror-video"></video>
-
-                        <!-- Fallback caso a câmera esteja desligada ou bloqueada -->
-                        <div id="localFallback" class="hidden absolute inset-0 bg-slate-700 flex flex-col items-center justify-center text-white p-3 text-center">
-                            <div class="w-14 h-14 rounded-full bg-slate-600 flex items-center justify-center mb-1.5">
-                                <i class="fa fa-video-camera text-xl text-slate-300"></i>
-                            </div>
-                            <p class="text-xs font-medium text-slate-200" id="localFallbackText">Câmera desativada</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Barra Inferior com os 5 Botões Circulares -->
-                <div class="pt-3 pb-1 px-2 flex items-center justify-between gap-2">
-                    <!-- 1. Microfone -->
-                    <button type="button" id="btnToggleMic" title="Microfone" aria-label="Microfone"
-                        class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
-                        <i id="iconMic" class="fa fa-microphone"></i>
-                    </button>
-
-                    <!-- 2. Alto-falante -->
-                    <button type="button" id="btnToggleSpeaker" title="Alto-falante" aria-label="Alto-falante"
-                        class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
-                        <i id="iconSpeaker" class="fa fa-volume-up"></i>
-                    </button>
-
-                    <!-- 3. Câmera -->
-                    <button type="button" id="btnToggleCam" title="Câmera" aria-label="Câmera"
-                        class="ctrl-btn-dark w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
-                        <i id="iconCam" class="fa fa-video-camera"></i>
-                    </button>
-
-                    <!-- 4. Chat (foca no campo de mensagem ao lado) -->
-                    <button type="button" id="btnFocusChat" title="Ir para o chat" aria-label="Ir para o chat"
-                        class="ctrl-btn-chat w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
-                        <i class="fa fa-commenting-o"></i>
-                    </button>
-
-                    <!-- 5. Encerrar Chamada -->
-                    <button type="button" id="btnEndCall" title="Encerrar chamada" aria-label="Encerrar chamada"
-                        class="ctrl-btn-end w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-base shadow-md">
-                        <i class="fa fa-times"></i>
-                    </button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- ========== TELA DO CHAT (LADO DIREITO) ========== -->
-        <div id="cardChat" class="card-glass flex-1 min-w-0 rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
+    <!-- ================= TELA DO CHAT ================= -->
+    <div id="telaChat" class="hidden w-full max-w-4xl relative z-10">
+        <div id="cardChat" class="card-glass rounded-3xl shadow-2xl overflow-hidden borda-brilhante flex flex-col h-[90vh] max-h-[700px]">
 
             <!-- Cabeçalho público -->
             <div id="headerChatPublico" class="bg-gradient-primario text-white p-3 md:p-4 flex items-center justify-between">
-                <div class="flex items-center gap-2 md:gap-3 min-w-0">
+                <div class="flex items-center gap-2 md:gap-3">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
-                    <div class="min-w-0">
-                        <h2 class="font-bold text-base md:text-lg truncate">Chat Top Mundial</h2>
-                        <p class="text-xs md:text-sm text-white/80 truncate" id="boasVindas">Conectando o mundo</p>
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg">Chat Top Mundial</h2>
+                        <p class="text-xs md:text-sm text-white/80" id="boasVindas">Conectando o mundo</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <!-- Botão para abrir Videochamada -->
-                    <button id="btnIniciarVideoPublico" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-full text-xs md:text-sm font-medium flex items-center gap-1.5 transition" title="Iniciar videochamada">
-                        <i class="fa fa-video-camera"></i>
-                        <span class="hidden sm:inline">Vídeo</span>
-                    </button>
+                <div class="flex items-center gap-1">
                     <button id="abrirOnline" class="text-white/90 hover:text-white text-xl p-2 md:hidden" title="Usuários online" aria-label="Usuários online">
                         <i class="fa fa-users"></i>
                         <span id="badgeOnlineMobile" class="ml-1 text-xs bg-white/25 px-1.5 py-0.5 rounded-full">0</span>
@@ -583,7 +414,7 @@
                 </div>
             </div>
 
-            <!-- Cabeçalho privado -->
+            <!-- Cabeçalho privado (substitui o público quando em modo privado) -->
             <div id="headerChatPrivado" class="bg-gradient-primario text-white p-3 hidden items-center justify-between">
                 <div class="flex items-center gap-2 min-w-0">
                     <button id="voltarPrivado" class="text-white/90 hover:text-white text-xl p-1" aria-label="Voltar">
@@ -595,15 +426,9 @@
                         <p class="text-xs text-white/80 truncate" id="privadoStatus">online</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="btnIniciarVideoPrivado" class="text-white bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-full text-xs flex items-center gap-1 transition" title="Videochamada privada">
-                        <i class="fa fa-video-camera"></i>
-                        <span class="hidden sm:inline">Chamar</span>
-                    </button>
-                    <button id="limparConversa" class="text-white/90 hover:text-white text-sm px-2.5 py-1.5 rounded-full bg-white/15" title="Limpar conversa">
-                        <i class="fa fa-trash-o"></i>
-                    </button>
-                </div>
+                <button id="limparConversa" class="text-white/90 hover:text-white text-sm px-2 py-1 rounded-full bg-white/15" title="Limpar conversa">
+                    <i class="fa fa-trash-o"></i>
+                </button>
             </div>
 
             <div class="flex flex-1 overflow-hidden">
@@ -611,7 +436,7 @@
                     <!-- Área pública -->
                     <div id="areaMensagens" class="area-chat flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 bg-gradient-to-b from-indigo-50/50 to-sky-50/50"></div>
 
-                    <!-- Área privada -->
+                    <!-- Área privada (mesma janela) -->
                     <div id="areaMensagensPrivadas" class="area-chat flex-1 overflow-y-auto p-3 space-y-2 bg-gradient-to-b from-indigo-50/40 to-sky-50/40 hidden"></div>
 
                     <div id="indicadorDigitando" class="px-4 py-1 text-xs text-gray-500 bg-white/80 flex items-center gap-2 opacity-0"></div>
@@ -926,176 +751,7 @@
             if (e.target === drawerOnline) fecharDrawerOnline();
         });
 
-        // ====== LÓGICA DE VIDEOCHAMADA (LADO ESQUERDO) ======
-        const painelVideoChamada = document.getElementById('painelVideoChamada');
-        const videoCallFrame = document.getElementById('videoCallFrame');
-        const remoteCallTitle = document.getElementById('remoteCallTitle');
-        const ringingState = document.getElementById('ringingState');
-        const connectedRemoteState = document.getElementById('connectedRemoteState');
-        const remoteVideoEl = document.getElementById('remoteVideoEl');
-        const localVideoEl = document.getElementById('localVideoEl');
-        const localFallback = document.getElementById('localFallback');
-        const localFallbackText = document.getElementById('localFallbackText');
-        const callMenuDropdown = document.getElementById('callMenuDropdown');
-
-        let localStream = null;
-        let isMicMuted = false;
-        let isSpeakerMuted = false;
-        let isCamOff = false;
-        let isCallConnected = false;
-        let nomeParticipanteChamada = 'Joanne';
-        let autoConnectTimer = null;
-
-        function atualizarRelogioChamada() {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const clockEl = document.getElementById('callClock');
-            if (clockEl) clockEl.textContent = `${h}:${m}`;
-        }
-        atualizarRelogioChamada();
-        setInterval(atualizarRelogioChamada, 30000);
-
-        async function iniciarWebcamLocal() {
-            try {
-                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-                    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                    localVideoEl.srcObject = localStream;
-                    localVideoEl.classList.remove('hidden');
-                    localFallback.classList.add('hidden');
-                } else {
-                    throw new Error('Sem suporte a câmera');
-                }
-            } catch (err) {
-                localVideoEl.classList.add('hidden');
-                localFallback.classList.remove('hidden');
-                localFallbackText.textContent = 'Câmera indisponível';
-            }
-        }
-
-        function pararWebcamLocal() {
-            if (localStream) {
-                localStream.getTracks().forEach(t => t.stop());
-                localStream = null;
-            }
-            localVideoEl.srcObject = null;
-        }
-
-        function definirEstadoChamada(conectada) {
-            isCallConnected = conectada;
-            if (conectada) {
-                videoCallFrame.classList.add('chamada-conectada');
-                remoteCallTitle.textContent = nomeParticipanteChamada;
-                ringingState.classList.add('hidden');
-                connectedRemoteState.classList.remove('hidden');
-                remoteVideoEl.play().catch(() => {});
-            } else {
-                videoCallFrame.classList.remove('chamada-conectada');
-                remoteCallTitle.textContent = `Chamando ${nomeParticipanteChamada}`;
-                ringingState.classList.remove('hidden');
-                connectedRemoteState.classList.add('hidden');
-            }
-        }
-
-        async function iniciarVideoChamada(nomeAlvo = 'Joanne') {
-            nomeParticipanteChamada = nomeAlvo || 'Joanne';
-            isMicMuted = false;
-            isSpeakerMuted = false;
-            isCamOff = false;
-
-            document.getElementById('btnToggleMic').classList.remove('is-muted');
-            document.getElementById('iconMic').className = 'fa fa-microphone';
-            document.getElementById('btnToggleSpeaker').classList.remove('is-muted');
-            document.getElementById('iconSpeaker').className = 'fa fa-volume-up';
-            document.getElementById('btnToggleCam').classList.remove('is-muted');
-            document.getElementById('iconCam').className = 'fa fa-video-camera';
-
-            painelVideoChamada.classList.remove('hidden');
-            definirEstadoChamada(false);
-            await iniciarWebcamLocal();
-
-            if (autoConnectTimer) clearTimeout(autoConnectTimer);
-            autoConnectTimer = setTimeout(() => {
-                if (!painelVideoChamada.classList.contains('hidden')) {
-                    definirEstadoChamada(true);
-                }
-            }, 3500);
-        }
-
-        function encerrarVideoChamada() {
-            if (autoConnectTimer) {
-                clearTimeout(autoConnectTimer);
-                autoConnectTimer = null;
-            }
-            pararWebcamLocal();
-            remoteVideoEl.pause();
-            painelVideoChamada.classList.add('hidden');
-            callMenuDropdown.classList.add('hidden');
-        }
-
-        document.getElementById('btnIniciarVideoPublico').addEventListener('click', () => {
-            iniciarVideoChamada('Joanne');
-        });
-
-        document.getElementById('btnIniciarVideoPrivado').addEventListener('click', () => {
-            const nomeAlvo = conversaAtual?.outroNome || 'Joanne';
-            iniciarVideoChamada(nomeAlvo);
-        });
-
-        document.getElementById('btnEndCall').addEventListener('click', encerrarVideoChamada);
-
-        document.getElementById('btnToggleMic').addEventListener('click', () => {
-            isMicMuted = !isMicMuted;
-            if (localStream) {
-                localStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
-            }
-            document.getElementById('btnToggleMic').classList.toggle('is-muted', isMicMuted);
-            document.getElementById('iconMic').className = isMicMuted ? 'fa fa-microphone-slash' : 'fa fa-microphone';
-        });
-
-        document.getElementById('btnToggleSpeaker').addEventListener('click', () => {
-            isSpeakerMuted = !isSpeakerMuted;
-            remoteVideoEl.muted = isSpeakerMuted;
-            document.getElementById('btnToggleSpeaker').classList.toggle('is-muted', isSpeakerMuted);
-            document.getElementById('iconSpeaker').className = isSpeakerMuted ? 'fa fa-volume-off' : 'fa fa-volume-up';
-        });
-
-        document.getElementById('btnToggleCam').addEventListener('click', () => {
-            isCamOff = !isCamOff;
-            if (localStream) {
-                localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
-            }
-            document.getElementById('btnToggleCam').classList.toggle('is-muted', isCamOff);
-            localVideoEl.classList.toggle('hidden', isCamOff);
-            localFallback.classList.toggle('hidden', !isCamOff);
-            if (isCamOff) localFallbackText.textContent = 'Câmera desativada';
-        });
-
-        document.getElementById('btnFocusChat').addEventListener('click', () => {
-            const inputAtivo = cardChat.classList.contains('modo-privado')
-                ? document.getElementById('entradaMensagemPrivada')
-                : document.getElementById('entradaMensagem');
-            cardChat.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            inputAtivo.focus();
-        });
-
-        document.getElementById('btnCallMenu').addEventListener('click', (e) => {
-            e.stopPropagation();
-            callMenuDropdown.classList.toggle('hidden');
-        });
-        document.getElementById('btnSimularAtender').addEventListener('click', () => {
-            if (autoConnectTimer) clearTimeout(autoConnectTimer);
-            definirEstadoChamada(true);
-            callMenuDropdown.classList.add('hidden');
-        });
-        document.getElementById('btnAlternarRing').addEventListener('click', () => {
-            if (autoConnectTimer) clearTimeout(autoConnectTimer);
-            definirEstadoChamada(!isCallConnected);
-            callMenuDropdown.classList.add('hidden');
-        });
-        document.addEventListener('click', () => callMenuDropdown.classList.add('hidden'));
-
-        // ====== CHAT PRIVADO ======
+        // ====== CHAT PRIVADO (mesma janela) ======
         const headerChatPublico = document.getElementById('headerChatPublico');
         const headerChatPrivado = document.getElementById('headerChatPrivado');
         const privadoAvatar = document.getElementById('privadoAvatar');
@@ -1113,6 +769,8 @@
         let unsubscribeConversa = null;
         let unsubscribeMensagensPrivadas = null;
         let modoTemporario = false;
+
+        // Temporárias aguardando clique para revelar
         const temporariasPendentes = new Map();
 
         function cancelarTemporariasPendentes() {
@@ -1122,6 +780,7 @@
             temporariasPendentes.clear();
         }
 
+        // ===== CONTADOR DE NÃO LIDAS =====
         const CHAVE_NAO_LIDAS = 'chatTopMundial_naoLidas';
         function carregarMapaNaoLidas() {
             try {
@@ -1173,11 +832,13 @@
             privadoNome.textContent = outroNome || 'Usuário';
             privadoStatus.textContent = 'online';
 
+            // === NOVO: entra em "modo privado" na mesma janela ===
             cardChat.classList.add('modo-privado');
             areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Carregando conversa…</div>';
 
             modoTemporario = false;
             atualizarBotaoTemporaria();
+
             marcarConversaLida(convId);
 
             try {
@@ -1189,7 +850,7 @@
                     });
                 }
             } catch (err) {
-                console.warn('Falha ao garantir conversa:', err);
+                console.warn('Falha ao garantir conversa (seguindo mesmo assim):', err);
                 privadoStatus.textContent = 'conectando…';
             }
 
@@ -1217,10 +878,12 @@
             cancelarTemporariasPendentes();
             conversaAtual = null;
 
+            // === NOVO: sai do modo privado ===
             cardChat.classList.remove('modo-privado');
             areaMensagensPrivadas.innerHTML = '';
             entradaMensagemPrivada.value = '';
 
+            // Restaura foco no chat público
             if (entradaMensagem) entradaMensagem.focus();
         }
 
@@ -1297,6 +960,9 @@
             });
         }
 
+        // Renderiza as mensagens privadas. Temporárias do OUTRO ficam BLOQUEADAS
+        // até o destinatário clicar. Ao clicar, o texto aparece por ~3s e a
+        // mensagem é apagada no Firestore.
         function renderizarMensagensPrivadas(docs, convId) {
             if (!docs.length) {
                 areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
@@ -1320,22 +986,25 @@
                 const textoSeguro = escapeHTML(m.texto || '');
 
                 if (ehMinha) {
+                    // Minhas mensagens (temporárias ou não) aparecem normalmente
                     const badgeTemp = m.temporaria
                         ? `<span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>`
                         : '';
                     div.innerHTML = `
-                        <div class="mensagem mensagem-enviada px-3.5 py-2.5">
+                        <div class="mensagem mensagem-enviada px-3 py-2">
                             <div class="flex items-center gap-1 flex-wrap">${badgeTemp}</div>
-                            <p class="mt-0.5">${textoSeguro}</p>
+                            <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
                         </div>`;
                     frag.appendChild(div);
                     return;
                 }
 
+                // Mensagem do OUTRO
                 if (m.temporaria === true) {
+                    // Estado inicial: bloqueada, precisa clicar para ver
                     const wrap = document.createElement('div');
-                    wrap.className = 'mensagem mensagem-recebida px-3.5 py-2.5 msg-temp-bloqueada';
+                    wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
                     wrap.innerHTML = `
                         <div class="flex items-center gap-1 flex-wrap">
                             <span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>
@@ -1345,10 +1014,12 @@
                         </div>
                         <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
+                    // Clique: revela o texto por ~3s, apaga no Firestore e remove da tela
                     wrap.addEventListener('click', () => {
                         if (wrap.dataset.revelada === '1') return;
                         wrap.dataset.revelada = '1';
 
+                        // Revela o texto
                         wrap.innerHTML = `
                             <div class="flex items-center gap-1 flex-wrap">
                                 <span class="msg-temp-badge"><i class="fa fa-clock-o"></i> temporária</span>
@@ -1356,11 +1027,13 @@
                             <p class="mt-1">${textoSeguro}</p>
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>`;
 
+                        // Após 3s, apaga no Firestore e some
                         const t = setTimeout(async () => {
                             try {
                                 const refMsg = doc(db, 'conversas', convIdNoMomento, 'mensagens', docSnap.id);
                                 await deleteDoc(refMsg);
                             } catch (_) {}
+                            // Remove o elemento mesmo se o listener demorar
                             if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
                         }, 3000);
                         temporariasPendentes.set(docSnap.id, { timeout: t });
@@ -1371,10 +1044,11 @@
                     return;
                 }
 
+                // Mensagem normal do outro
                 const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                 div.innerHTML = `
                     <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
-                    <div class="mensagem mensagem-recebida px-3.5 py-2.5">
+                    <div class="mensagem mensagem-recebida px-3 py-2">
                         <p>${textoSeguro}</p>
                         <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
                     </div>`;
@@ -1418,7 +1092,7 @@
                 await updateDoc(doc(db, 'conversas', conversaAtual.convId), {
                     ultimaMensagem: texto.slice(0, 80),
                     ultimaEm: serverTimestamp()
-                }).catch(() => {});
+                }).catch((e2) => console.warn('updateDoc conversa falhou (ignorado):', e2.code));
 
                 entradaMensagemPrivada.value = '';
 
@@ -1494,6 +1168,7 @@
             }
         }
 
+        // ===== MONITOR DE NÃO LIDAS =====
         const unsubsNaoLidas = new Map();
 
         function registrarMonitorConversa(outroUid) {
@@ -1530,10 +1205,16 @@
                     });
                     contagemNaoLidasPorUid.set(outroUid, naoLidas);
                     atualizarBadgesNaoLidas();
+                }, (err) => {
+                    console.warn('Erro monitor subcoleção não lidas', outroUid, err?.code);
                 });
 
                 const atual = unsubsNaoLidas.get(outroUid) || {};
                 unsubsNaoLidas.set(outroUid, { conv: unsubConv, msgs: unsubMsgs, ...atual });
+            }, (err) => {
+                if (err?.code !== 'permission-denied') {
+                    console.warn('Erro monitor cabeçalho não lidas', outroUid, err?.code);
+                }
             });
 
             unsubsNaoLidas.set(outroUid, { conv: unsubConv, msgs: null });
@@ -1547,6 +1228,8 @@
             unsubsNaoLidas.clear();
             contagemNaoLidasPorUid.clear();
         }
+
+        // ================= FIM CHAT PRIVADO =================
 
         const coresAvatar = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#06b6d4',
                              '#ef4444','#84cc16','#f97316','#ec4899','#14b8a6'];
@@ -1696,7 +1379,6 @@
                     }
                     const nome = perfilCache?.nome || user.email;
                     document.getElementById('boasVindas').textContent = `Olá, ${nome}! 🌎`;
-                    document.getElementById('localVideoLabel').textContent = `Você (${nome})`;
                 } catch (err) {
                     console.warn('Falha ao garantir perfil online:', err);
                 }
@@ -1713,7 +1395,6 @@
             } else {
                 usuarioAtual = null;
                 perfilCache = null;
-                encerrarVideoChamada();
                 if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
                 if (unsubscribeMensagens) { unsubscribeMensagens(); unsubscribeMensagens = null; }
                 if (unsubscribeUsuarios) { unsubscribeUsuarios(); unsubscribeUsuarios = null; }
@@ -1837,7 +1518,7 @@
                 <span class="text-2xl">👋</span>
                 <div class="mensagem mensagem-recebida px-4 py-3">
                     <p class="font-semibold text-indigo-600 text-sm mb-1">Sistema</p>
-                    <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Clique em <strong>Vídeo</strong> para abrir a videochamada ao lado! 🌍✈️</p>
+                    <p>Bem-vindo(a) ao <strong>Chat Top Mundial</strong>! 💬 Conecte-se com pessoas do mundo todo! 🌍✈️</p>
                 </div>`;
             frag.appendChild(sys);
 
@@ -1854,7 +1535,7 @@
 
                 if (ehMinha) {
                     div.innerHTML = `
-                        <div class="mensagem mensagem-enviada px-3.5 md:px-4 py-2.5 md:py-3">
+                        <div class="mensagem mensagem-enviada px-3 md:px-4 py-2 md:py-3">
                             <p>${textoSeguro}</p>
                             <p class="text-[10px] text-white/70 text-right mt-1">${hora}</p>
                         </div>`;
@@ -1863,7 +1544,7 @@
                     const nomeSeguro = escapeHTML(m.nome || 'Anônimo');
                     div.innerHTML = `
                         <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
-                        <div class="mensagem mensagem-recebida px-3.5 md:px-4 py-2.5 md:py-3">
+                        <div class="mensagem mensagem-recebida px-3 md:px-4 py-2 md:py-3">
                             <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
                             <p>${textoSeguro}</p>
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
@@ -1944,16 +1625,9 @@
                         <div class="avatar-online" style="background:${u.cor || '#8b5cf6'}">${inicial}</div>
                         <div class="flex-1 min-w-0">
                             <p class="font-medium text-gray-700 truncate">${nomeSeguro}</p>
-                            <p class="text-xs text-green-600">online · conversar</p>
+                            <p class="text-xs text-green-600">online · clique para conversar</p>
                         </div>
-                        <span class="badge-nao-lidas ${naoLidas > 0 ? '' : 'hidden'}">${naoLidas > 99 ? '99+' : naoLidas}</span>
-                        <button type="button" class="btn-video-user w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 hover:bg-indigo-600 hover:text-white flex items-center justify-center transition" title="Videochamada com ${nomeSeguro}">
-                            <i class="fa fa-video-camera text-xs"></i>
-                        </button>`;
-                    liDesktop.querySelector('.btn-video-user').addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        iniciarVideoChamada(u.nome);
-                    });
+                        <span class="badge-nao-lidas ${naoLidas > 0 ? '' : 'hidden'}">${naoLidas > 99 ? '99+' : naoLidas}</span>`;
                     liDesktop.addEventListener('click', () => {
                         abrirConversaPrivada(u.uid, u.nome, u.cor);
                     });
@@ -1969,14 +1643,7 @@
                             <p class="text-xs text-green-600">online · toque para conversar</p>
                         </div>
                         <span class="badge-nao-lidas ${naoLidas > 0 ? '' : 'hidden'}">${naoLidas > 99 ? '99+' : naoLidas}</span>
-                        <button type="button" class="btn-video-user-m w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center" title="Videochamada">
-                            <i class="fa fa-video-camera text-xs"></i>
-                        </button>`;
-                    liMobile.querySelector('.btn-video-user-m').addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        fecharDrawerOnline();
-                        iniciarVideoChamada(u.nome);
-                    });
+                        <i class="fa fa-comment-o text-indigo-500"></i>`;
                     liMobile.addEventListener('click', () => {
                         abrirConversaPrivada(u.uid, u.nome, u.cor);
                     });
@@ -2011,6 +1678,11 @@
                 badgeOnlineMobile.textContent = totalNaoLidas > 0 ? `${total} · ${totalNaoLidas}` : total;
             }, (err) => {
                 console.error('Erro listener usuários:', err);
+                const listaDesktop = document.getElementById('listaOnline');
+                const listaMobile = document.getElementById('listaOnlineMobile');
+                const msg = 'Erro ao carregar online: ' + (err.code || err.message);
+                listaDesktop.innerHTML = `<li class="text-xs text-red-400 text-center p-3">${escapeHTML(msg)}</li>`;
+                listaMobile.innerHTML = `<li class="text-sm text-red-400 text-center p-6">${escapeHTML(msg)}</li>`;
             });
         }
 
@@ -2135,7 +1807,6 @@
         document.getElementById('sairChat').addEventListener('click', async () => {
             try {
                 if (retryUsuarios) { clearTimeout(retryUsuarios); retryUsuarios = null; }
-                encerrarVideoChamada();
                 pararDigitando();
                 fecharConversaPrivada();
                 pararMonitorNaoLidas();
