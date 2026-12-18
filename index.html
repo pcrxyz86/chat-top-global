@@ -275,6 +275,43 @@
         .modo-privado #formMensagemPrivada { display: flex !important; }
         .modo-privado #avisoTemporaria { display: block; }
         .modo-privado #avisoTemporaria.hidden { display: none !important; }
+
+        /* Botão de apagar mensagem (para mim) */
+        .btn-apagar-msg {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: white;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            opacity: 0;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            border: none;
+            z-index: 5;
+        }
+        .msg-item:hover .btn-apagar-msg,
+        .msg-item:focus-within .btn-apagar-msg {
+            opacity: 1;
+        }
+        .btn-apagar-msg:active {
+            transform: scale(0.9);
+        }
+        @media (max-width: 767px) {
+            .btn-apagar-msg {
+                opacity: 1;
+                width: 24px;
+                height: 24px;
+                font-size: 11px;
+            }
+        }
     </style>
 </head>
 <body class="flex items-center justify-center min-h-screen p-3 md:p-4">
@@ -306,12 +343,12 @@
             </div>
 
             <form id="formAuth" class="space-y-3 md:space-y-4">
-                <!-- NOVO: Campo de nome de usuário também no login -->
+                <!-- Campo de nome de usuário (sempre visível, obrigatório só no cadastro) -->
                 <div id="campoNome" class="relative">
                     <span class="absolute left-4 top-1/2 -translate-y-1/2 text-indigo-500 text-lg">
                         <i class="fa fa-user"></i>
                     </span>
-                    <input type="text" id="nome" placeholder="Nome de usuário" maxlength="30"
+                    <input type="text" id="nome" placeholder="Nome de usuário (opcional)" maxlength="30"
                         class="w-full pl-11 pr-4 py-3 rounded-full border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none transition-all text-base">
                 </div>
 
@@ -398,7 +435,6 @@
                 <div class="flex items-center gap-2 md:gap-3">
                     <span class="text-xl md:text-2xl coracao-pulsar">🌍</span>
                     <div>
-                        <!-- NOVO: Título "Chat Público" -->
                         <h2 class="font-bold text-base md:text-lg">Chat Público</h2>
                         <p class="text-xs md:text-sm text-white/80" id="boasVindas">Conectando o mundo</p>
                     </div>
@@ -660,7 +696,6 @@
 
         function alternarModo(cadastro) {
             modoCadastro = cadastro;
-            // O campo nome agora aparece sempre (login e cadastro), mas só é obrigatório no cadastro
             campoNome.classList.toggle('hidden', false);
             campoGenero.classList.toggle('hidden', !cadastro);
             campoCaptcha.classList.toggle('hidden', !cadastro);
@@ -677,7 +712,6 @@
             inputSenha.placeholder = cadastro ? 'Senha (mín. 6 caracteres)' : 'Senha';
             inputSenha.autocomplete = cadastro ? 'new-password' : 'current-password';
 
-            // Ajusta o placeholder do campo nome conforme o modo
             const inputNome = document.getElementById('nome');
             inputNome.placeholder = cadastro ? 'Seu nome' : 'Nome de usuário (opcional)';
             inputNome.required = cadastro;
@@ -720,6 +754,18 @@
         let todasMensagens = [];
         let ultimoDocMaisAntigo = null;
         let semMaisAntigas = false;
+
+        // Mensagens públicas apagadas "para mim"
+        const CHAVE_PUBLICAS_APAGADAS = 'chatTopMundial_publicasApagadas';
+        function carregarPublicasApagadas() {
+            try {
+                return new Set(JSON.parse(localStorage.getItem(CHAVE_PUBLICAS_APAGADAS) || '[]'));
+            } catch (_) { return new Set(); }
+        }
+        function salvarPublicasApagadas(set) {
+            try { localStorage.setItem(CHAVE_PUBLICAS_APAGADAS, JSON.stringify([...set])); } catch (_) {}
+        }
+        let publicasApagadas = carregarPublicasApagadas();
 
         let timerDigitando = null;
         let digitandoAtivo = false;
@@ -806,6 +852,21 @@
 
         function montarConvId(a, b) {
             return a < b ? `${a}_${b}` : `${b}_${a}`;
+        }
+
+        // Chave localStorage para mensagens privadas apagadas "para mim"
+        function chavePrivadasApagadas(convId) {
+            return `chatTopMundial_privadasApagadas_${usuarioAtual?.uid || 'anon'}_${convId}`;
+        }
+        function carregarPrivadasApagadas(convId) {
+            try {
+                return new Set(JSON.parse(localStorage.getItem(chavePrivadasApagadas(convId)) || '[]'));
+            } catch (_) { return new Set(); }
+        }
+        function salvarPrivadasApagadas(convId, set) {
+            try {
+                localStorage.setItem(chavePrivadasApagadas(convId), JSON.stringify([...set]));
+            } catch (_) {}
         }
 
         async function abrirConversaPrivada(outroUid, outroNome, outroCor) {
@@ -956,20 +1017,33 @@
             });
         }
 
+        // Apaga mensagem privada "para mim" (oculta localmente)
+        function apagarPrivadaParaMim(convId, msgId, wrapEl) {
+            const apagadas = carregarPrivadasApagadas(convId);
+            apagadas.add(msgId);
+            salvarPrivadasApagadas(convId, apagadas);
+            if (wrapEl && wrapEl.parentNode) wrapEl.parentNode.removeChild(wrapEl);
+        }
+
         function renderizarMensagensPrivadas(docs, convId) {
-            if (!docs.length) {
+            const convIdNoMomento = convId || (conversaAtual?.convId);
+            const apagadasParaMim = carregarPrivadasApagadas(convIdNoMomento);
+
+            // Filtra mensagens apagadas "para mim"
+            const docsVisiveis = docs.filter((d) => !apagadasParaMim.has(d.id));
+
+            if (!docsVisiveis.length) {
                 areaMensagensPrivadas.innerHTML = '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
                 return;
             }
 
             const frag = document.createDocumentFragment();
-            const convIdNoMomento = convId || (conversaAtual?.convId);
 
-            docs.forEach((docSnap) => {
+            docsVisiveis.forEach((docSnap) => {
                 const m = docSnap.data();
                 const ehMinha = m.uid === usuarioAtual.uid;
                 const div = document.createElement('div');
-                div.className = ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item';
+                div.className = ehMinha ? 'flex justify-end msg-item relative' : 'flex items-start gap-2 msg-item relative';
                 div.dataset.msgId = docSnap.id;
 
                 const hora = m.criadoEm?.toDate
@@ -977,6 +1051,12 @@
                     : '';
 
                 const textoSeguro = escapeHTML(m.texto || '');
+
+                // Botão "apagar para mim" (lixeira) — aparece para mensagens recebidas
+                // (o destinatário só pode apagar para ele, não para todos)
+                const btnApagar = !ehMinha
+                    ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
+                    : '';
 
                 if (ehMinha) {
                     const badgeTemp = m.temporaria
@@ -992,6 +1072,7 @@
                     return;
                 }
 
+                // Mensagem do outro: temporária (bloqueada até clique)
                 if (m.temporaria === true) {
                     const wrap = document.createElement('div');
                     wrap.className = 'mensagem mensagem-recebida px-3 py-2 msg-temp-bloqueada';
@@ -1025,18 +1106,41 @@
                         temporariasPendentes.set(docSnap.id, { timeout: t });
                     });
 
+                    // O botão de apagar "para mim" ainda funciona na mensagem temporária
+                    const btnWrap = document.createElement('div');
+                    btnWrap.innerHTML = btnApagar;
+                    const btnEl = btnWrap.firstElementChild;
+                    if (btnEl) {
+                        btnEl.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
+                        });
+                    }
+
                     div.appendChild(wrap);
+                    if (btnEl) div.appendChild(btnEl);
                     frag.appendChild(div);
                     return;
                 }
 
+                // Mensagem normal do outro
                 const inicial = escapeHTML((m.nome || '?').charAt(0).toUpperCase());
                 div.innerHTML = `
                     <div class="avatar-online" style="background:${m.cor || '#8b5cf6'}">${inicial}</div>
                     <div class="mensagem mensagem-recebida px-3 py-2">
                         <p>${textoSeguro}</p>
                         <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                    </div>`;
+                    </div>
+                    ${btnApagar}`;
+
+                const btnEl = div.querySelector('.btn-apagar-msg');
+                if (btnEl) {
+                    btnEl.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        apagarPrivadaParaMim(convIdNoMomento, docSnap.id, div);
+                    });
+                }
+
                 frag.appendChild(div);
             });
 
@@ -1095,23 +1199,25 @@
             }
         });
 
+        // Limpar conversa: agora só apaga as mensagens "para mim" (oculta localmente)
         btnLimparConversa.addEventListener('click', async () => {
             if (!conversaAtual) return;
             const opcao = confirm(
-                'Deseja apagar TODAS as mensagens desta conversa?\n\n' +
-                'OK = apagar todas as mensagens (para ambos)\n' +
-                'Cancelar = cancelar'
+                'Deseja limpar esta conversa para VOCÊ?\n\n' +
+                'OK = ocultar todas as mensagens desta conversa apenas para você\n' +
+                'Cancelar = cancelar\n\n' +
+                'Obs.: as mensagens continuam visíveis para o outro participante.'
             );
             if (!opcao) return;
 
             try {
                 const snap = await getDocs(collection(db, 'conversas', conversaAtual.convId, 'mensagens'));
-                if (snap.empty) return;
-                let cont = 0;
-                for (const d of snap.docs) {
-                    try { await deleteDoc(d.ref); cont++; } catch (_) {}
-                }
-                alert(`Conversa limpa. ${cont} mensagem(ns) apagada(s).`);
+                const apagadas = carregarPrivadasApagadas(conversaAtual.convId);
+                snap.forEach((d) => apagadas.add(d.id));
+                salvarPrivadasApagadas(conversaAtual.convId, apagadas);
+                areaMensagensPrivadas.innerHTML =
+                    '<div class="text-center text-sm text-gray-400 py-6">Nenhuma mensagem ainda. Diga olá! 👋</div>';
+                alert('Conversa limpa para você. As mensagens continuam visíveis para o outro participante.');
             } catch (err) {
                 console.error(err);
                 alert('Erro ao limpar conversa: ' + (err.code || err.message));
@@ -1266,7 +1372,6 @@
                 }
                 genero = generoEl.value;
             } else {
-                // No login, o nome é opcional. Se preenchido, pode ser usado para atualizar o perfil
                 nome = nomeInput;
             }
 
@@ -1292,7 +1397,6 @@
                             online: true,
                             ultimoAcesso: serverTimestamp()
                         };
-                        // Se o usuário digitou um nome no login, atualiza o perfil
                         if (nome && nome.length >= 2) {
                             updateData.nome = nome;
                         }
@@ -1340,6 +1444,9 @@
                 telaLogin.classList.add('hidden');
                 telaChat.classList.remove('hidden');
                 document.body.classList.add('chat-aberto');
+
+                // Recarrega mensagens públicas apagadas "para mim" (por usuário)
+                publicasApagadas = carregarPublicasApagadas();
 
                 try {
                     const refPerfil = doc(db, 'usuarios', user.uid);
@@ -1495,6 +1602,13 @@
             }
         }
 
+        // Apaga mensagem pública "para mim" (oculta localmente)
+        function apagarPublicaParaMim(msgId, itemEl) {
+            publicasApagadas.add(msgId);
+            salvarPublicasApagadas(publicasApagadas);
+            if (itemEl && itemEl.parentNode) itemEl.parentNode.removeChild(itemEl);
+        }
+
         // ====== RENDERIZAÇÃO PÚBLICA ======
         function renderizarMensagens() {
             const frag = document.createDocumentFragment();
@@ -1514,15 +1628,25 @@
             frag.appendChild(sys);
 
             todasMensagens.forEach((m) => {
+                // Filtra mensagens apagadas "para mim"
+                if (publicasApagadas.has(m.id)) return;
+
                 const ehMinha = m.uid === usuarioAtual.uid;
                 const div = document.createElement('div');
-                div.className = (ehMinha ? 'flex justify-end msg-item' : 'flex items-start gap-2 msg-item');
+                div.className = (ehMinha ? 'flex justify-end msg-item relative' : 'flex items-start gap-2 msg-item relative');
+                div.dataset.msgId = m.id;
 
                 const hora = m.criadoEm?.toDate
                     ? m.criadoEm.toDate().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' })
                     : '';
 
                 const textoSeguro = escapeHTML(m.texto || '');
+
+                // Botão "apagar para mim" — aparece para mensagens recebidas
+                // (o destinatário só pode apagar para ele, não para todos)
+                const btnApagar = !ehMinha
+                    ? `<button type="button" class="btn-apagar-msg" title="Apagar para mim" aria-label="Apagar para mim"><i class="fa fa-trash-o"></i></button>`
+                    : '';
 
                 if (ehMinha) {
                     div.innerHTML = `
@@ -1539,7 +1663,16 @@
                             <p class="font-semibold text-indigo-600 text-xs mb-1">${nomeSeguro}</p>
                             <p>${textoSeguro}</p>
                             <p class="text-[10px] text-gray-400 text-right mt-1">${hora}</p>
-                        </div>`;
+                        </div>
+                        ${btnApagar}`;
+
+                    const btnEl = div.querySelector('.btn-apagar-msg');
+                    if (btnEl) {
+                        btnEl.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            apagarPublicaParaMim(m.id, div);
+                        });
+                    }
                 }
                 frag.appendChild(div);
             });
